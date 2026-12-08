@@ -289,11 +289,11 @@ body.np-stock .stock-write,body.np-request .req-write{display:none}
 .bk.sm header{margin:0 0 .3em;display:block}.bk.sm header h3{font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.25em}
 .t{border-radius:.3em;padding:.15em .05em;text-align:center;color:#fff;line-height:1.05}
-.t s{display:block;text-decoration:none;font-size:.8em;opacity:.95}.t b{font-size:1.05em;font-weight:900;font-variant-numeric:tabular-nums}
+.t s{display:block;text-decoration:none;font-size:.92em;opacity:.95}.t b{font-size:1.05em;font-weight:900;font-variant-numeric:tabular-nums}
 .t.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}.t.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}.t.out{background:linear-gradient(160deg,#da7a70,#bb5049)}
 body.on-display main{max-width:none;padding:10px 12px 16px}
 @media(max-height:520px) and (orientation:landscape){body.on-display header{padding:4px 8px}body.on-display .moh-band,body.on-display .header-update,body.on-display .join-badge{display:none!important}body.on-display .tabs{margin-top:0}}
-html:fullscreen header,html:fullscreen .tabs,html:fullscreen #joinBanner{display:none!important}
+html:fullscreen header,html:fullscreen #joinBanner{display:none!important}
 /* ===== display v2: fullscreen, notices, modes, pickers ===== */
 body.on-display > header,body.on-display .tabs{display:none}
 body.on-display.menu-open .tabs{display:flex;position:fixed;top:0;left:0;right:0;z-index:60;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);margin:0}
@@ -306,7 +306,8 @@ body.on-display.menu-open .dsp-menubtn{display:none}
 body.on-display main{padding:4px 6px 6px;max-width:none}
 #dispBox{overflow:auto;-webkit-overflow-scrolling:touch}
 .dsp-banks{display:grid;gap:8px;height:100%;font-size:var(--fs,15px);align-content:stretch}
-.dsp-notes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 44px 6px 0;min-height:0}.dsp-notes:empty{display:none}
+.dsp-notes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 128px 6px 0;min-height:0}
+@media(max-width:560px){body.on-display .dsp-menubtn{font-size:12px;padding:0 10px;height:34px}.dsp-notes{margin-right:104px}}.dsp-notes:empty{display:none}
 .note{border:none;border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;color:#fff;min-width:0}
 .note.req{background:#2563eb;animation:pulse 1.4s infinite}.note.appr{background:#0f766e}.note.upd{background:#d97706;animation:pulse 1.4s infinite}.note.back{background:#475569}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(37,99,235,.25)}}
@@ -315,9 +316,9 @@ body.on-display main{padding:4px 6px 6px;max-width:none}
 .bk header{margin:0 0 .3em;display:flex;justify-content:space-between;align-items:center;gap:.4em;flex-wrap:nowrap}
 .bk header h3{font-size:1.15em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk .fr{font-size:.62em;white-space:nowrap}
 .bk table.stk{flex:1;width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:.2em;font-size:1em}
-.bk table.stk tbody th{font-size:.88em}
+.bk table.stk tbody th{font-size:1.08em}
 .bk table.stk th{font-size:.62em;font-weight:900;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.1}
-.bk table.stk td{text-align:center;border-radius:.35em;padding:0;color:#fff;font-weight:900}.bk table.stk td b{font-size:1.2em}
+.bk table.stk td{text-align:center;border-radius:50%;aspect-ratio:1/1;padding:0;color:#fff;font-weight:900}.bk table.stk td b{font-size:1.2em}
 .bk table.stk td.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}.bk table.stk td.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}.bk table.stk td.out{background:linear-gradient(160deg,#da7a70,#bb5049)}.bk table.stk td.nil{background:transparent}
 .bk table.stk td i{display:none}
 .nodata{font-size:1em;text-align:center;margin:auto}
@@ -378,7 +379,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
   <section id="tab-display" class="panel">
     <div id="dispMenu" class="dsp-menu">
       <div class="dsp-title"><h2>🩸 شاشة شبكة الدم</h2><span id="dispTime" class="dim"></span></div>
-      <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
+      <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispHome">🏠 رجوع إلى القوائم</button><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
       <div class="legend"><span class="lg ok">متوفر</span><span class="lg low">على وشك النفاذ</span><span class="lg out">غير متوفر</span><span class="lg req">طلب</span><span class="lg appr">موافقة</span></div>
     </div>
     <div id="dispNotes" class="dsp-notes"></div>
@@ -1066,7 +1067,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-08.2339';
+const BUILD_ID = '2026-12-09.0014';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -2872,6 +2873,7 @@ dispPanel.addEventListener('click', e => {
   document.body.classList.toggle('menu-open');
 });
 $('#dispMenuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+$('#dispHome').addEventListener('click', () => switchTab('entry'));
 let fsAsked = false;
 dispPanel.addEventListener('pointerdown', () => { if (fsAsked || !document.body.classList.contains('on-display')) return; fsAsked = true; const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); }, { passive: true });
 document.addEventListener('fullscreenchange', () => { setTimeout(() => { try { redrawDisplay(); } catch (e) {} }, 200); });
