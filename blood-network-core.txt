@@ -47,7 +47,7 @@ legend{font-weight:900;color:var(--text);padding:0 6px;font-size:14px}
 .sec-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--red-100);color:var(--accent);font-size:13px;font-weight:900;margin-inline-end:6px;vertical-align:middle}
 .sec-num.solid{background:var(--red-600);color:#fff}
 label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
-input,select,textarea{width:100%;padding:8px 10px;margin-top:4px;border:1px solid var(--border);border-radius:8px;font-size:16px;background:var(--surface);font-family:inherit;color:var(--text);min-height:44px}
+input,select,textarea{width:100%;padding:8px 10px;margin-top:4px;border:1px solid var(--border);border-radius:12px;font-size:16px;background:var(--surface);font-family:inherit;color:var(--text);min-height:44px}
 input:focus,select:focus,textarea:focus{border-color:var(--red-400);outline:none;box-shadow:0 0 0 2px var(--red-100)}
 .hint{font-size:11px;color:var(--dim);margin:0 0 8px;line-height:1.6}
 .test-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f5f5f4}
@@ -250,9 +250,9 @@ table.stk thead th{font-size:.5em;line-height:1.2}
 table.stk td{text-align:center;border-radius:.35em;padding:.18em .1em;line-height:1.05;vertical-align:middle;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 table.stk td b{display:block;font-size:1em;font-weight:900;font-variant-numeric:tabular-nums}
 table.stk td i{display:block;font-style:normal;font-size:.36em;font-weight:700;opacity:.95;margin-top:.1em;white-space:nowrap;overflow:hidden}
-table.stk td.ok{background:linear-gradient(160deg,#22c55e,#15803d)}
-table.stk td.low{background:linear-gradient(160deg,#fde047,#f59e0b);color:#422006}
-table.stk td.out{background:linear-gradient(160deg,#ef4444,#b91c1c)}
+table.stk td.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}
+table.stk td.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}
+table.stk td.out{background:linear-gradient(160deg,#da7a70,#bb5049)}
 table.stk td.pick{cursor:pointer}table.stk td.pick:hover{outline:3px solid #1e293b}
 .tiny table.stk td i{display:none}
 #tab-entry table.stk,#tab-requests table.stk{font-size:20px;max-width:900px}
@@ -262,11 +262,11 @@ table.stk td.pick{cursor:pointer}table.stk td.pick:hover{outline:3px solid #1e29
 .dsp-ctl{display:flex;gap:8px;align-items:center}.dsp-ctl select{min-width:200px;margin:0}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .lg{border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;color:#fff}
-.lg.ok{background:#16a34a}.lg.low{background:#f59e0b;color:#422006}.lg.out{background:#dc2626}.lg.req{background:#2563eb}.lg.appr{background:#0d9488}
+.lg.ok{background:#438a68}.lg.low{background:#e0a83c;color:#4a3505}.lg.out{background:#bb5049}.lg.req{background:#2563eb}.lg.appr{background:#0d9488}
 .dsp-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,28%);gap:14px;align-items:start}
 .dsp-banks{display:grid;gap:14px;font-size:15px}
-.bk{background:#fff;border:1px solid var(--border);border-radius:20px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.08);border-top:6px solid #16a34a}
-.bk.stale{border-top-color:#f59e0b}.bk.old{border-top-color:#dc2626}
+.bk{background:#fff;border:1px solid var(--border);border-radius:20px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.08);border-top:6px solid #438a68}
+.bk.stale{border-top-color:#e0a83c}.bk.old{border-top-color:#bb5049}
 .bk header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .bk header h3{margin:0;font-size:calc(var(--fs,15px)*.9);font-weight:900}
 .bk .fr{font-size:calc(var(--fs,15px)*.42)}
@@ -280,7 +280,7 @@ table.stk td.pick{cursor:pointer}table.stk td.pick:hover{outline:3px solid #1e29
 .rq-a{margin-top:4px;background:rgba(255,255,255,.18);border-radius:8px;padding:4px 8px;font-size:13px}
 #rqList .rq{margin:8px 0}#rqList .actions{margin-top:8px}
 @media(max-width:899px){.dsp-wrap{grid-template-columns:1fr}.dsp-req{position:static;max-height:none}}
-body.on-display{background:linear-gradient(180deg,#fff5f5,#fdf8f6)}
+body.on-display{background:linear-gradient(180deg,#f4f2ef,#faf8f6)}
 body.np-stock .stock-write,body.np-request .req-write{display:none}
 @media print{.tabs,header,.actions,#toast{display:none!important}}
 .dsp-banks.sum{font-size:var(--fs,12px);align-content:start}
@@ -289,8 +289,8 @@ body.np-stock .stock-write,body.np-request .req-write{display:none}
 .bk.sm header{margin:0 0 .3em;display:block}.bk.sm header h3{font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.25em}
 .t{border-radius:.3em;padding:.15em .05em;text-align:center;color:#fff;line-height:1.05}
-.t s{display:block;text-decoration:none;font-size:.62em;opacity:.95}.t b{font-size:1.05em;font-weight:900;font-variant-numeric:tabular-nums}
-.t.ok{background:linear-gradient(160deg,#22c55e,#15803d)}.t.low{background:linear-gradient(160deg,#fde047,#f59e0b);color:#422006}.t.out{background:linear-gradient(160deg,#ef4444,#b91c1c)}
+.t s{display:block;text-decoration:none;font-size:.8em;opacity:.95}.t b{font-size:1.05em;font-weight:900;font-variant-numeric:tabular-nums}
+.t.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}.t.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}.t.out{background:linear-gradient(160deg,#da7a70,#bb5049)}
 body.on-display main{max-width:none;padding:10px 12px 16px}
 @media(max-height:520px) and (orientation:landscape){body.on-display header{padding:4px 8px}body.on-display .moh-band,body.on-display .header-update,body.on-display .join-badge{display:none!important}body.on-display .tabs{margin-top:0}}
 html:fullscreen header,html:fullscreen .tabs,html:fullscreen #joinBanner{display:none!important}
@@ -301,7 +301,7 @@ body.on-display .dsp-menu{display:none}
 body.on-display.menu-open .dsp-menu{display:block;position:fixed;top:58px;left:8px;right:8px;z-index:59;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .dsp-menu .dsp-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.dsp-menu .dsp-ctl label{display:flex;gap:6px;align-items:center;font-weight:700}.dsp-menu select{min-width:150px;margin:0}
 .dsp-menubtn{display:none}
-body.on-display .dsp-menubtn{display:block;position:fixed;top:6px;right:6px;z-index:61;width:38px;height:38px;border-radius:50%;border:none;background:rgba(15,23,42,.55);color:#fff;font-size:20px;line-height:1;padding:0;min-width:0}
+body.on-display .dsp-menubtn{display:block;position:fixed;top:6px;right:6px;z-index:61;width:auto;height:38px;border-radius:999px;border:none;background:rgba(15,23,42,.55);color:#fff;font-size:14px;font-weight:900;line-height:1;padding:0 14px;min-width:0}
 body.on-display.menu-open .dsp-menubtn{display:none}
 body.on-display main{padding:4px 6px 6px;max-width:none}
 #dispBox{overflow:auto;-webkit-overflow-scrolling:touch}
@@ -310,13 +310,15 @@ body.on-display main{padding:4px 6px 6px;max-width:none}
 .note{border:none;border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px;color:#fff;min-width:0}
 .note.req{background:#2563eb;animation:pulse 1.4s infinite}.note.appr{background:#0f766e}.note.upd{background:#d97706;animation:pulse 1.4s infinite}.note.back{background:#475569}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(37,99,235,.25)}}
+.bk header{background:none;color:var(--text);padding:0;box-shadow:none;text-align:right}.bk header h3{color:#7f1d1d}
 .bk{display:flex;flex-direction:column;min-width:0;min-height:0;padding:.5em;border-radius:1em;cursor:pointer;overflow:hidden}
 .bk header{margin:0 0 .3em;display:flex;justify-content:space-between;align-items:center;gap:.4em;flex-wrap:nowrap}
 .bk header h3{font-size:1.15em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk .fr{font-size:.62em;white-space:nowrap}
 .bk table.stk{flex:1;width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:.2em;font-size:1em}
+.bk table.stk tbody th{font-size:.88em}
 .bk table.stk th{font-size:.62em;font-weight:900;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.1}
 .bk table.stk td{text-align:center;border-radius:.35em;padding:0;color:#fff;font-weight:900}.bk table.stk td b{font-size:1.2em}
-.bk table.stk td.ok{background:linear-gradient(160deg,#22c55e,#15803d)}.bk table.stk td.low{background:linear-gradient(160deg,#fde047,#f59e0b);color:#422006}.bk table.stk td.out{background:linear-gradient(160deg,#ef4444,#b91c1c)}.bk table.stk td.nil{background:transparent}
+.bk table.stk td.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}.bk table.stk td.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}.bk table.stk td.out{background:linear-gradient(160deg,#da7a70,#bb5049)}.bk table.stk td.nil{background:transparent}
 .bk table.stk td i{display:none}
 .nodata{font-size:1em;text-align:center;margin:auto}
 .bk.flash{animation:flash 1s 8}@keyframes flash{50%{box-shadow:0 0 0 .4em #f59e0b}}
@@ -343,7 +345,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 </head>
-<body class="on-display">
+<body>
 <div id="joinBanner" class="join-banner" style="display:none" role="button"></div>
 <header>
   <div class="moh-band">
@@ -364,8 +366,8 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 </header>
 
 <nav class="tabs">
-  <button class="tab active" data-tab="display">🖥️ شاشة العرض</button>
-  <button class="tab" data-tab="entry">🩸 إدخال الرصيد</button>
+  <button class="tab" data-tab="display">🖥️ شاشة العرض</button>
+  <button class="tab active" data-tab="entry">🩸 إدخال الرصيد</button>
   <button class="tab" data-tab="requests">📨 الطلبات والموافقات</button>
   <button class="tab" data-tab="sync">☁️ قاعدة البيانات المشتركة</button>
   <button class="tab" data-tab="io">📥 استيراد / 📤 تصدير</button>
@@ -373,7 +375,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
   <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
 </nav>
 <main>
-  <section id="tab-display" class="panel active">
+  <section id="tab-display" class="panel">
     <div id="dispMenu" class="dsp-menu">
       <div class="dsp-title"><h2>🩸 شاشة شبكة الدم</h2><span id="dispTime" class="dim"></span></div>
       <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
@@ -381,9 +383,9 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     </div>
     <div id="dispNotes" class="dsp-notes"></div>
     <div id="dispBox"></div>
-    <button type="button" id="dispMenuBtn" class="dsp-menubtn" aria-label="القائمة">☰</button>
+    <button type="button" id="dispMenuBtn" class="dsp-menubtn" aria-label="خيارات العرض">☰ خيارات العرض</button>
   </section>
-  <section id="tab-entry" class="panel"></section>
+  <section id="tab-entry" class="panel active"></section>
   <section id="tab-requests" class="panel"></section>
   <section id="tab-sync" class="panel">
     <h2>قاعدة البيانات المشتركة</h2>
@@ -659,7 +661,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
       (r.documents || []).forEach(d => {
         const f = d.fields || {};
         out.push({ uid: d.name.split('/').pop(), active: !!(f.active && f.active.booleanValue === true),
-          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '', reqdept: (f.reqdept && f.reqdept.stringValue) || '', reqmin: (f.reqmin && f.reqmin.stringValue) || '' });
+          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '', off: !!(f.off && f.off.booleanValue === true), reqdept: (f.reqdept && f.reqdept.stringValue) || '', reqmin: (f.reqmin && f.reqmin.stringValue) || '' });
       });
       pageToken = r.nextPageToken || '';
     } while (pageToken);
@@ -677,9 +679,9 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     await fs('PATCH', '/config/invite', { fields: { code: { stringValue: code } } });
     return code;
   }
-  async function setUser(uid, active, role, perms, inst) {
-    const fields = { active: { booleanValue: !!active }, role: { stringValue: role } };
-    let mask = 'updateMask.fieldPaths=active&updateMask.fieldPaths=role';
+  async function setUser(uid, active, role, perms, inst, off) {
+    const fields = { active: { booleanValue: !!active }, role: { stringValue: role }, off: { booleanValue: !active && off === true } };
+    let mask = 'updateMask.fieldPaths=active&updateMask.fieldPaths=role&updateMask.fieldPaths=off';
     if (typeof perms === 'string') { fields.perms = { stringValue: perms }; mask += '&updateMask.fieldPaths=perms'; }
     if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank'; }
     await fs('PATCH', '/users/' + uid, { fields }, mask);
@@ -1064,7 +1066,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-08.2115';
+const BUILD_ID = '2026-12-08.2339';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -2589,7 +2591,7 @@ try { const d = $('#institutionDialog'); if (d && d.open) d.close(); } catch (e)
 
 // ================= hierarchy: ministry > health department > bank =================
 const TREE_KEY = PFX + 'tree.v1';
-let TREE = (() => { try { const t = JSON.parse(localStorage.getItem(TREE_KEY)); if (t && Array.isArray(t.d)) return t; } catch (e) {} return { m: '', d: [] }; })();
+var TREE = (() => { try { const t = JSON.parse(localStorage.getItem(TREE_KEY)); if (t && Array.isArray(t.d)) return t; } catch (e) {} return { m: '', d: [] }; })();
 const TYPE_NAME = { r: 'مصرف رئيسي', s: 'مصرف فرعي' };
 // program name: stored in the public tree document (field a) so the sign-in screen can show it too
 const _ran = renderAppName;
@@ -2602,7 +2604,7 @@ setLogo = !LOGO_ON ? async function () { toast('غير متاح'); } : async fun
 syncLogo = async function () {};
 // watermark images per department and per bank (public doc 'wm': {'b:<bank>': dataURL, 'd:<dept>': dataURL})
 const WM_KEY = PFX + 'wm.v1';
-let WM = (() => { try { return JSON.parse(localStorage.getItem(WM_KEY)) || {}; } catch (e) { return {}; } })();
+var WM = (() => { try { return JSON.parse(localStorage.getItem(WM_KEY)) || {}; } catch (e) { return {}; } })();
 function wmFor(bank) { if (!WM_ON) return ''; const i = bankInfo(bank); return WM['b:' + bank] || (i && WM['d:' + i.d]) || ''; }
 async function loadWm() { try { if (!(window.FB && FB.getTree)) return; const w = await FB.getTree('wm'); if (!w || typeof w !== 'object') return; if (JSON.stringify(w) !== JSON.stringify(WM)) { WM = w; try { localStorage.setItem(WM_KEY, JSON.stringify(w)); } catch (e) {} try { renderTreeUI(); } catch (e) {} try { redrawDisplay(); } catch (e) {} } } catch (e) {} }
 async function saveWm(msg) {
@@ -2611,10 +2613,10 @@ async function saveWm(msg) {
   renderTreeUI(); try { redrawDisplay(); } catch (e) {}
 }
 let wmTarget = null;
-const treeEmpty = () => !TREE.d.some(d => d.b && d.b.length);
-function treeBanks() { const o = []; TREE.d.forEach(d => (d.b || []).forEach(b => o.push({ n: b.n, t: b.t === 'r' ? 'r' : 's', d: d.n }))); return o; }
-const bankInfo = n => treeBanks().find(b => b.n === n) || null;
-const deptOfBank = n => (bankInfo(n) || {}).d || '';
+function treeEmpty() { return !TREE || !TREE.d.some(d => d.b && d.b.length); }
+function treeBanks() { const o = []; if (!TREE) return o; TREE.d.forEach(d => (d.b || []).forEach(b => o.push({ n: b.n, t: b.t === 'r' ? 'r' : 's', d: d.n }))); return o; }
+function bankInfo(n) { return treeBanks().find(b => b.n === n) || null; }
+function deptOfBank(n) { return (bankInfo(n) || {}).d || ''; }
 function treeBankSelectHtml(cls, value, id) {
   let h = '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' style="width:100%;padding:8px">';
   const has = treeBanks().some(b => b.n === value);
@@ -2775,8 +2777,8 @@ function layoutFor(n, mode, sb, show, aw, ah) {
   const sm = pickLayout(n, aw, ah, Math.ceil(B / 2) * 2.7 + 0.8, 2.4 + 2 * 2.7, 10);
   let m = mode;
   if (mode === 'auto') m = full.f >= (wide ? 11 : 9) ? 'full' : 'sum';
-  if (m === 'sum') return { mode: 'sum', cols: sm.cols, fs: Math.max(6, Math.min(44, sm.f)) };
-  return { mode: m === 'hide0' ? 'hide0' : 'full', cols: full.cols, fs: Math.max(6, Math.min(46, full.f)) };
+  if (m === 'sum') return { mode: 'sum', cols: sm.cols, fs: Math.max(6, Math.min(56, sm.f)) };
+  return { mode: m === 'hide0' ? 'hide0' : 'full', cols: full.cols, fs: Math.max(6, Math.min(64, full.f)) };
 }
 function tblHtml(cells, mode) {
   let prods = getList('product'), bl = getList('blood');
@@ -3003,20 +3005,20 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
     try {
       const list = await window.FB.listUsers();
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
-      try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
+      try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active && !u.off).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
       const PL = [['stock', 'تعديل رصيد مصرفه'], ['reqcreate', 'إنشاء طلب'], ['reqrespond', 'الرد على طلبات المصارف'], ['lists', 'تعديل القوائم والهيكل والشعار'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين (تفعيل وتعطيل)'], ['dispmode', 'تغيير العرض الافتراضي'], ['editany', 'تعديل بيانات أي مصرف'], ['release', 'إصدار التحديث']];
       const DEF = { entry: ['stock', 'import', 'export'], viewer: ['export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
-        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
+        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" data-off="' + (u.off ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
         '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
         '<div class="hint" style="margin:4px 0">' + ((u.reqdept || u.reqbank) ? 'طلب التسجيل: ' + esc([u.reqmin, u.reqdept, u.reqbank].filter(Boolean).join(' › ')) : '') + '</div><label style="display:block;margin:6px 0">المصرف ' + treeBankSelectHtml('uBank', u.bank || u.reqbank || '') + '</label>' +
-        '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
+        '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : (u.off ? '⛔ معطّل' : '⏳ بانتظار الموافقة')) + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
-        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : 'موافقة وتفعيل') + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
+        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : (u.off ? 'إعادة التفعيل' : 'موافقة وتفعيل')) + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
       const bv = $('#btnViewersToEntry');
       if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry', 'stock,request,lists,import,export'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
@@ -3053,13 +3055,13 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
         const turnOn = ev.target.dataset.act === 'on';
         if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
         const bk = tr.querySelector('.uBank').value.trim(); if (turnOn && !bk && role !== 'admin') { alert('اختر المصرف قبل الموافقة'); return; }
-        await window.FB.setUser(uid, turnOn, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined);
+        await window.FB.setUser(uid, turnOn, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined, !turnOn);
         try { auditLog(turnOn ? 'تفعيل حساب' : 'تعطيل حساب', ((tr.querySelector('div[style*="font-weight:700"]') || {}).textContent || uid) + (bk ? ' • ' + bk : '')); } catch (e2) {}
       } else if (ev.target.classList.contains('uRoleSave')) {
         const active = tr.dataset.active === '1';
         if (uid === st.uid && role !== 'admin') { alert('لا يمكنك إزالة دور المدير عن نفسك'); return; }
         const bk2 = tr.querySelector('.uBank').value.trim();
-        await window.FB.setUser(uid, active, role, perms, bk2 ? { d: deptOfBank(bk2), b: bk2 } : undefined);
+        await window.FB.setUser(uid, active, role, perms, bk2 ? { d: deptOfBank(bk2), b: bk2 } : undefined, tr.dataset.off === '1');
       } else return;
       renderUsers();
     } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); }
@@ -3070,7 +3072,8 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
     bn.textContent = n ? '🔔 يوجد ' + n + ' طلب انضمام بانتظار موافقتك — اضغط هنا للمراجعة' : '';
     bn.style.display = n ? '' : 'none';
   }
-  (function () { const bn = document.getElementById('joinBanner'); if (bn) bn.addEventListener('click', () => { try { switchTab('sync'); } catch (e) {} }); })();
+  function openJoinList() { try { switchTab('sync'); } catch (e) {} setTimeout(async () => { try { await renderUsers(); const b = $('#fbAdminBox'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = $('#fbUsers .uCard'); if (c) { c.style.outline = '3px solid #b91c1c'; setTimeout(() => { c.style.outline = ''; }, 3000); } } } catch (e) {} }, 350); }
+  (function () { const bn = document.getElementById('joinBanner'); if (bn) bn.addEventListener('click', openJoinList); })();
   // badge next to «تحديث التطبيق»: number of join requests waiting for the admin
   async function updateJoinBadge() {
     const b = document.getElementById('joinBadge'); if (!b) return;
@@ -3078,12 +3081,12 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
       const st = window.FB.state();
       if (st.status !== 'signed_in' || st.role !== 'admin') { b.style.display = 'none'; setBanner(0); return; }
       const list = await window.FB.listUsers();
-      const n = list.filter(u => !u.active).length;
+      const n = list.filter(u => !u.active && !u.off).length;
       b.textContent = '🔔 ' + n; b.style.display = n ? '' : 'none'; b.dataset.n = String(n); setBanner(n);
     } catch (e) { /* best-effort */ }
   }
   window.updateJoinBadge = updateJoinBadge;
-  (function () { const b = document.getElementById('joinBadge'); if (b) b.addEventListener('click', () => { try { switchTab('sync'); } catch (e) {} }); })();
+  (function () { const b = document.getElementById('joinBadge'); if (b) b.addEventListener('click', openJoinList); })();
   setInterval(() => { try { updateJoinBadge(); } catch (e) {} }, 600000);
   function sync() {
     const st = window.FB.state();
