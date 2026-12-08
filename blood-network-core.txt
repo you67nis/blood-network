@@ -329,6 +329,15 @@ body.on-display main{padding:4px 6px 6px;max-width:none}
 input[data-pick]{cursor:pointer;caret-color:transparent}
 .dt-hid{position:absolute;opacity:0;width:0;height:0;pointer-events:none}.dt-btn{padding:6px 10px;min-width:0;margin-inline-start:4px}
 
+/* watermark: very faint logo behind a bank panel; data stays on top */
+.bk{position:relative;overflow:hidden}
+.bk::before{content:'';position:absolute;inset:0;background:var(--wm) center/62% no-repeat;opacity:.08;filter:grayscale(1);pointer-events:none;z-index:0}
+.bk>*{position:relative;z-index:1}
+.wm-row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.wm-row img{height:32px;width:32px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#fff}
+.bk .stk th{background:transparent !important}
+.bk::before{opacity:.14}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -361,12 +370,13 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
   <button class="tab" data-tab="sync">☁️ قاعدة البيانات المشتركة</button>
   <button class="tab" data-tab="io">📥 استيراد / 📤 تصدير</button>
   <button class="tab" data-tab="lists">📋 القوائم</button>
+  <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
 </nav>
 <main>
   <section id="tab-display" class="panel active">
     <div id="dispMenu" class="dsp-menu">
       <div class="dsp-title"><h2>🩸 شاشة شبكة الدم</h2><span id="dispTime" class="dim"></span></div>
-      <div class="dsp-ctl"><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
+      <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
       <div class="legend"><span class="lg ok">متوفر</span><span class="lg low">على وشك النفاذ</span><span class="lg out">غير متوفر</span><span class="lg req">طلب</span><span class="lg appr">موافقة</span></div>
     </div>
     <div id="dispNotes" class="dsp-notes"></div>
@@ -450,6 +460,10 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     </div>
   </section>
   <datalist id="dl-directorate"></datalist><datalist id="dl-bloodBankName"></datalist><datalist id="dl-blood"></datalist><datalist id="dl-product"></datalist>
+  <section id="tab-settings" class="panel">
+    <h2>⚙️ الإعدادات</h2>
+    <div id="setBox"></div>
+  </section>
   <section id="tab-lists" class="panel">
     <h2>القوائم — قيم الاختيارات</h2>
     <div class="io-box">
@@ -582,14 +596,14 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     return u.includes('@') ? u : u + USER_DOMAIN;
   }
   function fromEmail(e) { e = String(e || ''); return e.endsWith(USER_DOMAIN) ? e.slice(0, -USER_DOMAIN.length) : e; }
-  async function signUp(username, password, fullName, invite, reqBank) {
+  async function signUp(username, password, fullName, invite, reqBank, extra) {
     if (!configured()) throw new Error('not_configured');
     username = String(username || '').trim().toLowerCase();
     fullName = String(fullName || '').trim();
     if (!USER_RE.test(username)) throw new Error('اسم المستخدم: 3 إلى 30 حرفاً إنكليزياً صغيراً أو أرقاماً أو . _ - بدون مسافات');
     if (!fullName) throw new Error('اكتب الاسم الكامل');
     reqBank = String(reqBank || '').trim();
-    if (!reqBank) throw new Error('اكتب اسم المصرف');
+    if (!reqBank && !(extra && extra.noTree)) throw new Error('اختر المصرف');
     if (String(password || '').length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل');
     let r;
     try {
@@ -606,7 +620,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     // own profile: always inactive + entry; the admin approves it
     session = { idToken: r.idToken, refreshToken: r.refreshToken, exp: Date.now() + (parseInt(r.expiresIn, 10) || 3600) * 1000, email: r.email, uid: r.localId, role: 'entry', name: fullName };
     try {
-      await fs('POST', '/users', { fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, reqbank: { stringValue: reqBank }, invite: { stringValue: String(invite || '').trim() } } }, 'documentId=' + encodeURIComponent(r.localId));
+      await fs('POST', '/users', { fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, reqbank: { stringValue: reqBank }, reqmin: { stringValue: String((extra && extra.min) || '') }, reqdept: { stringValue: String((extra && extra.dept) || '') }, invite: { stringValue: String(invite || '').trim() } } }, 'documentId=' + encodeURIComponent(r.localId));
     } catch (e) {
       if (e.status === 403) throw new Error('كود الدعوة غير صحيح. اطلب الكود من المدير. (اسم المستخدم هذا صار محجوز، جرب اسماً آخر مع الكود الصحيح)');
       throw e;
@@ -645,7 +659,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
       (r.documents || []).forEach(d => {
         const f = d.fields || {};
         out.push({ uid: d.name.split('/').pop(), active: !!(f.active && f.active.booleanValue === true),
-          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '' });
+          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '', reqdept: (f.reqdept && f.reqdept.stringValue) || '', reqmin: (f.reqmin && f.reqmin.stringValue) || '' });
       });
       pageToken = r.nextPageToken || '';
     } while (pageToken);
@@ -1020,11 +1034,28 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     return true;
   }
   const rtAlive = () => !!rtES && rtAliveAt > 0 && Date.now() - rtAliveAt < 120000;
+
+  // ---- hierarchy (ministry > health department > bank): names only, readable before login ----
+  async function getTree(doc) {
+    if (!configured()) return null;
+    try { const r = await jfetch(docsBase() + '/public/' + (doc || 'tree')); const j = r.fields && r.fields.j && r.fields.j.stringValue; return j ? JSON.parse(j) : { m: '', d: [] }; }
+    catch (e) { if (e.status === 404) return doc === 'wm' ? {} : { m: '', d: [] }; throw e; }
+  }
+  async function putTree(obj, doc) {
+    await fs('PATCH', '/public/' + (doc || 'tree'), { fields: { j: { stringValue: JSON.stringify(obj) } } });
+    try { rtPing(doc || 'tree'); } catch (e) {}
+  }
+  // server clock offset (ms): the Realtime Database stamps its own time, so a wrong phone clock cannot change record times
+  async function serverOffset() {
+    if (!rtCfgOk() || !session) return null;
+    try { const t = await refreshIfNeeded(); const a = Date.now(); const r = await fetch(rtU('pings/clk', t), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': 'timestamp' }) });
+      if (!r.ok) return null; const v = await r.json(); const b = Date.now(); return typeof v === 'number' ? v - Math.round((a + b) / 2) : null; } catch (e) { return null; }
+  }
   [['regUpsert', a => a[0]], ['sheetsUpdateLists', () => 'lists'], ['sheetsPutRange', a => (parseRange(a[0]).slug)]].forEach(([m, k]) => {
     const orig = methods[m]; if (!orig) return;
     methods[m] = async function () { const r = await orig.apply(null, arguments); try { if (r && r.status === 'ok') rtPing(k(Array.from(arguments))); } catch (e) {} return r; };
   });
-  root.FB = { rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { getTree, putTree, serverOffset, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1033,7 +1064,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-08.1931';
+const BUILD_ID = '2026-12-08.2115';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1044,9 +1075,9 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2600);
 }
 const p2 = n => String(n).padStart(2, '0');
-function todayStr() { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
-function nowLocal() { const d = new Date(); return todayStr() + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
-function nowTime() { const d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function todayStr() { const d = srvNow(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function nowLocal() { const d = srvNow(); return todayStr() + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function nowTime() { const d = srvNow(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
 function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 // stable id from text (so two devices make the same document for the same day / shift / blood group)
 function hashId(s) {
@@ -1071,14 +1102,19 @@ function pclass(p) {
 const isBloodClass = c => c === 'wb' || c === 'rbc';
 
 // ---------- editable choice lists («القوائم») ----------
+// server clock: record times come from the server clock (offset measured against the Realtime Database), not the phone clock
+let SRV_OFF = Number(localStorage.getItem(PFX + 'srvOff') || 0) || 0;
+function srvNow() { return new Date(Date.now() + SRV_OFF); }
+async function syncClock() { try { if (window.FB && FB.serverOffset) { const o = await FB.serverOffset(); if (o !== null && o !== undefined) { SRV_OFF = o; localStorage.setItem(PFX + 'srvOff', String(o)); } } } catch (e) {} }
 const LISTS_KEY = PFX + 'lists.v1';
 const DEFAULT_LISTS = {
   blood: BLOOD_TYPES.slice(),
   product: PRODUCT_DEFAULTS.slice(),
   bloodBankName: [],
+  units: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
 };
 const LIST_TITLES = {
-  blood: 'فصيلة الدم', product: 'نوع المنتج الدموي', bloodBankName: 'المصارف',
+  blood: 'فصيلة الدم', product: 'نوع المنتج الدموي', bloodBankName: 'المصارف', units: 'عدد الوحدات',
 };
 const LIST_HEADER_TO_KEY = {}; Object.keys(LIST_TITLES).forEach(k => { LIST_HEADER_TO_KEY[LIST_TITLES[k]] = k; });
 function emptyLists() { const o = {}; Object.keys(DEFAULT_LISTS).forEach(k => { o[k] = []; }); return o; }
@@ -1191,7 +1227,7 @@ function renderChoiceControls() {
 function renderListsUI() {
   const box = $('#listsBox'); if (!box) return;
   const note = $('#listsSyncNote');
-  box.innerHTML = Object.keys(DEFAULT_LISTS).map(key => {
+  box.innerHTML = Object.keys(DEFAULT_LISTS).filter(k => k !== 'bloodBankName').map(key => {
     const extra = key === 'bloodBankName' ? bankChoices().filter(b => !getList(key).includes(b)) : [];
     const chips = extra.map(v => '<span class="list-chip">' + esc(v) + ' <span class="list-default" title="مصرف مسجّل">•</span></span>').join('') + getList(key).map(v => {
       const removable = !DEFAULT_LISTS[key].includes(v);
@@ -1543,7 +1579,7 @@ function scheduleAutoSync() {
   autoSyncTimer = setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }, 1500);
 }
 function addRec(slug, vals, id) {
-  const def = REG[slug], now = new Date().toISOString(), bank = curBank(); id = id || (def.idFn ? def.idFn(vals, bank) : uid());
+  const def = REG[slug], now = srvNow().toISOString(), bank = curBank(); id = id || (def.idFn ? def.idFn(vals, bank) : uid());
   const by = currentEnteredBy();
   const cells = [id, now, now, by, bank].concat(def.fields.map(f => String(vals[f.k] == null ? '' : vals[f.k])));
   const arr = rload(slug), ex = arr.find(r => r.id === id);
@@ -1555,19 +1591,19 @@ function addRec(slug, vals, id) {
 function updRec(slug, id, vals) {
   const def = REG[slug], r = rload(slug).find(x => x.id === id && !x.d); if (!r) return false;
   def.fields.forEach((f, i) => { if (vals[f.k] !== undefined) r.c[5 + i] = String(vals[f.k] == null ? '' : vals[f.k]); });
-  r.c[1] = new Date().toISOString(); if (def.byLast) r.c[3] = currentEnteredBy(); r.dirty = 1;
+  r.c[1] = srvNow().toISOString(); if (def.byLast) r.c[3] = currentEnteredBy(); r.dirty = 1;
   rsave(slug); scheduleAutoSync(); return true;
 }
 function delRec(slug, id) {
   const r = rload(slug).find(x => x.id === id && !x.d); if (!r) return false;
-  r.d = 1; r.dirty = 1; r.c[1] = new Date().toISOString();
+  r.d = 1; r.dirty = 1; r.c[1] = srvNow().toISOString();
   rsave(slug); scheduleAutoSync(); return true;
 }
 function pendingCount() { let n = 0; REG_SLUGS.forEach(sl => rload(sl).forEach(r => { if (r.dirty) n++; })); return n; }
 
 // ---------- permissions ----------
-const PERM_KEYS = ['stock', 'request', 'lists', 'delete', 'import', 'export', 'users'];
-const PERM_DEFAULT = { entry: ['stock', 'request', 'lists', 'import', 'export'], viewer: ['export'] };
+const PERM_KEYS = ['stock', 'reqcreate', 'reqrespond', 'lists', 'delete', 'import', 'export', 'users', 'dispmode', 'editany', 'release'];
+const PERM_DEFAULT = { entry: ['stock', 'reqcreate', 'reqrespond', 'lists', 'import', 'export'], viewer: ['export'] };
 function can(p) {
   try {
     const a = getAuth(); if (a.status !== 'signed_in') return true;
@@ -1588,7 +1624,7 @@ function applyPerms() {
   try { renderAppName(); } catch (e) {}
   try {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
-    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: can('stock'), requests: can('request') };
+    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
     const act = document.querySelector('.tab.active');
     if (act && act.style.display === 'none') switchTab('display');
@@ -1830,12 +1866,12 @@ function downscaleImage(file) {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => {
       try {
-        for (const [max, q] of [[200, .8], [160, .75], [128, .7], [96, .6]]) {
+        for (const [max, q] of [[128, .7], [96, .6], [72, .5], [56, .5]]) {
           const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
           const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
           const d = c.toDataURL('image/jpeg', q);
-          if (d.length <= 18000) { URL.revokeObjectURL(url); return res(d); }
+          if (d.length <= 9000) { URL.revokeObjectURL(url); return res(d); }
         }
         URL.revokeObjectURL(url); rej(new Error('الصورة كبيرة'));
       } catch (e) { rej(e); }
@@ -1990,7 +2026,7 @@ function loadAudit() { try { return JSON.parse(localStorage.getItem(AUDIT_KEY)) 
 function saveAudit(list) { localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); }
 function auditLog(action, details) {
   const list = loadAudit();
-  const entry = { id: uid(), at: new Date().toISOString(), by: (currentEnteredBy() || getAuth().email || '') + (curBank() ? ' • ' + curBank() : ''), action, details: String(details || '') };
+  const entry = { id: uid(), at: srvNow().toISOString(), by: (currentEnteredBy() || getAuth().email || '') + (curBank() ? ' • ' + curBank() : ''), action, details: String(details || '') };
   list.push(entry);
   saveAudit(list);
   return entry;
@@ -1999,7 +2035,7 @@ function auditKey(a) { return a.at.slice(0, 19).replace('T', ' ') + '|' + (a.by 
 function auditToRow(a) { return [a.at.slice(0, 19).replace('T', ' '), a.by || '', a.action, a.details]; }
 function auditFromRow(row) {
   const at = String(row[0] || '').trim().replace(' ', 'T');
-  return { id: uid(), at: at ? at + (at.length === 19 ? '.000Z' : '') : new Date().toISOString(), by: String(row[1] || '').trim(), action: String(row[2] || '').trim(), details: String(row[3] || '').trim(), synced: true };
+  return { id: uid(), at: at ? at + (at.length === 19 ? '.000Z' : '') : srvNow().toISOString(), by: String(row[1] || '').trim(), action: String(row[2] || '').trim(), details: String(row[3] || '').trim(), synced: true };
 }
 async function syncAudit() {
   if (!syncSignedIn()) return { ok: false, reason: 'signed_out' };
@@ -2081,7 +2117,7 @@ $('#btnSync').addEventListener('click', () => { try { window.FB && window.FB.for
 const DEF_LOW = 5;
 const fmtLocal = iso => { if (!iso) return '—'; const d = new Date(iso); if (isNaN(d)) return String(iso); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
 function ago(iso) {
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const m = Math.max(0, Math.round((srvNow().getTime() - new Date(iso).getTime()) / 60000));
   if (m < 2) return 'الآن'; if (m < 60) return 'قبل ' + m + ' دقيقة'; if (m < 1440) return 'قبل ' + Math.floor(m / 60) + ' ساعة'; return 'قبل ' + Math.floor(m / 1440) + ' يوم';
 }
 function stockByBank() {
@@ -2096,7 +2132,7 @@ function stockByBank() {
 const cellState = c => (!c || c.qty <= 0) ? 'out' : (c.qty <= c.low ? 'low' : 'ok');
 function freshness(last) {
   if (!last) return { cls: 'old', txt: '⚠️ لم يُحدَّث بعد' };
-  const d = new Date(last), t = new Date(); const sameDay = d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+  const d = new Date(last), t = srvNow(); const sameDay = d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
   if (sameDay) return { cls: 'fresh', txt: 'آخر تحديث: ' + ago(last) + ' (' + fmtLocal(last).slice(11) + ')' };
   const days = Math.floor((t - d) / 86400000);
   return { cls: days >= 2 ? 'old' : 'stale', txt: '⚠️ لم يُحدَّث اليوم • آخر تحديث ' + fmtLocal(last) };
@@ -2175,11 +2211,11 @@ function buildRequestsTab() {
   const sec = $('#tab-requests'); if (!sec) return;
   sec.innerHTML = '<h2>📨 طلبات الدم والموافقات</h2>' +
     '<div class="io-box req-write"><h3>طلب جديد من المصارف الأخرى</h3><div class="filters"><label>فصيلة الدم <input id="rqBlood" data-pick="blood" readonly inputmode="none" placeholder="اضغط للاختيار"></label>' +
-    '<label>نوع المنتج <input id="rqProd" data-pick="product" readonly inputmode="none" placeholder="اضغط للاختيار"></label><label>عدد الوحدات <input id="rqQty" type="number" min="1" inputmode="numeric"></label></div>' +
+    '<label>نوع المنتج <input id="rqProd" data-pick="product" readonly inputmode="none" placeholder="اضغط للاختيار"></label><label>عدد الوحدات <input id="rqQty" data-pick="units" readonly inputmode="none" placeholder="اضغط للاختيار"></label></div>' +
     '<label>ملاحظة (اختياري) <input id="rqNote" type="text" autocomplete="off"></label><div class="actions"><button type="button" id="rqSend" class="primary">📨 إرسال الطلب</button></div>' +
     '<p class="hint">اسم مصرفك واسمك يُؤخذان تلقائياً من حسابك، ويظهر الطلب على شاشة العرض للجميع.</p></div><div id="rqList"></div>';
   $('#rqSend').addEventListener('click', () => {
-    if (!can('request')) { toast('ما عندك صلاحية'); return; }
+    if (!can('reqcreate')) { toast('ما عندك صلاحية إنشاء الطلبات'); return; }
     if (!curBank()) { toast('حسابك غير مربوط بمصرف'); return; }
     const blood = $('#rqBlood').value.trim(), product = $('#rqProd').value.trim(), qty = $('#rqQty').value.trim();
     if (!blood || !product) { toast('اختر الفصيلة ونوع المنتج'); return; }
@@ -2193,7 +2229,7 @@ function buildRequestsTab() {
     const v = requestsView().find(x => x.r.id === b.dataset.id); if (!v) return;
     if (b.dataset.act === 'cancel') { if (!confirm('إلغاء هذا الطلب؟')) return; updRec('requests', v.r.id, { status: 'ملغي' }); auditLog('إلغاء طلب', v.r.bank + ' • ' + v.r.qty + ' ' + v.r.product + ' ' + v.r.blood); toast('تم إلغاء الطلب'); renderAll(); return; }
     if (b.dataset.act === 'approve') {
-      if (!can('request')) { toast('ما عندك صلاحية'); return; }
+      if (!can('reqrespond')) { toast('ما عندك صلاحية الرد على الطلبات'); return; }
       if (!curBank() || v.r.bank === curBank()) { toast('لا يمكن الموافقة على طلب مصرفك'); return; }
       if (!confirm('الموافقة على طلب «' + v.r.bank + '»: ' + v.r.qty + ' ' + v.r.product + ' ' + v.r.blood + '؟')) return;
       addRec('approvals', { reqId: v.r.id, reqBank: v.r.bank, blood: v.r.blood, product: v.r.product, qty: v.r.qty, note: '' });
@@ -2551,14 +2587,113 @@ renderInstitution();
 try { const d = $('#institutionDialog'); if (d && d.open) d.close(); } catch (e) {}
 
 
+// ================= hierarchy: ministry > health department > bank =================
+const TREE_KEY = PFX + 'tree.v1';
+let TREE = (() => { try { const t = JSON.parse(localStorage.getItem(TREE_KEY)); if (t && Array.isArray(t.d)) return t; } catch (e) {} return { m: '', d: [] }; })();
+const TYPE_NAME = { r: 'مصرف رئيسي', s: 'مصرف فرعي' };
+// program name: stored in the public tree document (field a) so the sign-in screen can show it too
+const _ran = renderAppName;
+renderAppName = function () { _ran(); try { const n = TREE.a; if (n) { const el = $('.moh-name'); if (el) el.textContent = n; document.title = n; localStorage.setItem(PFX + 'appnameT', n); } } catch (e) {} };
+setAppName = async function (name) { name = String(name || '').trim().slice(0, 80); if (!name) return; if (!(syncSignedIn() && can('lists'))) { toast('ما عندك صلاحية'); return; } TREE.a = name; await saveTree('تم حفظ اسم البرنامج'); try { auditLog('تعديل الهيكل', 'اسم البرنامج: ' + name); } catch (e) {} };
+const LOGO_ON = true, WM_ON = false; // program logo on; watermark built but switched off (the user dropped it)
+// logo: small resized image (<= 18 KB) kept in the same public document, so no paid storage is needed
+const _ll = loadLogo; loadLogo = function () { return (LOGO_ON && TREE.g) ? { data: TREE.g, at: '' } : _ll(); };
+setLogo = !LOGO_ON ? async function () { toast('غير متاح'); } : async function (data) { if (!(syncSignedIn() && can('lists'))) { toast('ما عندك صلاحية'); return; } if (data && data.length > 45000) { toast('الصورة كبيرة، اختر صورة أصغر'); return; } TREE.g = data || ''; await saveTree(data ? 'تم حفظ الشعار' : 'تمت إزالة الشعار'); try { renderLogo(); } catch (e) {} };
+syncLogo = async function () {};
+// watermark images per department and per bank (public doc 'wm': {'b:<bank>': dataURL, 'd:<dept>': dataURL})
+const WM_KEY = PFX + 'wm.v1';
+let WM = (() => { try { return JSON.parse(localStorage.getItem(WM_KEY)) || {}; } catch (e) { return {}; } })();
+function wmFor(bank) { if (!WM_ON) return ''; const i = bankInfo(bank); return WM['b:' + bank] || (i && WM['d:' + i.d]) || ''; }
+async function loadWm() { try { if (!(window.FB && FB.getTree)) return; const w = await FB.getTree('wm'); if (!w || typeof w !== 'object') return; if (JSON.stringify(w) !== JSON.stringify(WM)) { WM = w; try { localStorage.setItem(WM_KEY, JSON.stringify(w)); } catch (e) {} try { renderTreeUI(); } catch (e) {} try { redrawDisplay(); } catch (e) {} } } catch (e) {} }
+async function saveWm(msg) {
+  const size = JSON.stringify(WM).length; if (size > 850000) { toast('حجم الصور كبير جداً، احذف بعضها'); await loadWm(); return; }
+  try { await FB.putTree(WM, 'wm'); try { localStorage.setItem(WM_KEY, JSON.stringify(WM)); } catch (e) {} toast(msg || 'تم الحفظ'); } catch (e) { toast('تعذّر الحفظ: ' + (e.message || '')); await loadWm(); }
+  renderTreeUI(); try { redrawDisplay(); } catch (e) {}
+}
+let wmTarget = null;
+const treeEmpty = () => !TREE.d.some(d => d.b && d.b.length);
+function treeBanks() { const o = []; TREE.d.forEach(d => (d.b || []).forEach(b => o.push({ n: b.n, t: b.t === 'r' ? 'r' : 's', d: d.n }))); return o; }
+const bankInfo = n => treeBanks().find(b => b.n === n) || null;
+const deptOfBank = n => (bankInfo(n) || {}).d || '';
+function treeBankSelectHtml(cls, value, id) {
+  let h = '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' style="width:100%;padding:8px">';
+  const has = treeBanks().some(b => b.n === value);
+  if (!value) h += '<option value="" selected>بدون مصرف</option>';
+  else if (!has) h += '<option value="' + esc(value) + '" selected>' + esc(value) + ' (غير مسجّل في الهيكل)</option>';
+  TREE.d.forEach(d => { if (!(d.b || []).length) return; h += '<optgroup label="' + esc(d.n) + '">' + d.b.map(b => '<option value="' + esc(b.n) + '"' + (b.n === value ? ' selected' : '') + '>' + esc(b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + '</option>').join('') + '</optgroup>'; });
+  return h + '</select>';
+}
+window.treeBankSelectHtml = treeBankSelectHtml; window.deptOfBank = deptOfBank;
+async function loadTree() {
+  try { if (!(window.FB && FB.getTree)) return; const t = await FB.getTree(); if (!t || !Array.isArray(t.d)) return;
+    if (JSON.stringify(t) !== JSON.stringify(TREE)) { TREE = t; try { renderAppName(); renderLogo(); } catch (e) {} localStorage.setItem(TREE_KEY, JSON.stringify(t)); try { renderTreeUI(); } catch (e) {} try { redrawDisplay(); } catch (e) {} try { window.__refreshStaffBanks && window.__refreshStaffBanks(); } catch (e) {} }
+  } catch (e) {}
+}
+async function saveTree(okMsg) {
+  try { await FB.putTree(TREE); localStorage.setItem(TREE_KEY, JSON.stringify(TREE)); toast(okMsg || 'تم الحفظ'); }
+  catch (e) { toast('تعذّر الحفظ: ' + (e.message || '')); await loadTree(); }
+  try { renderAppName(); renderLogo(); } catch (e) {} renderTreeUI(); try { redrawDisplay(); } catch (e) {} try { window.__refreshStaffBanks && window.__refreshStaffBanks(); } catch (e) {}
+}
+function wmRow(k, label) { const has = WM[k]; return '<div class="wm-row">' + (has ? '<img src="' + has + '" alt="">' : '') + '<button type="button" data-tr="wm" data-k="' + esc(k) + '">🖼️ ' + label + (has ? ' (تغيير)' : '') + '</button>' + (has ? '<button type="button" data-tr="wmdel" data-k="' + esc(k) + '">إزالة</button>' : '') + '</div>'; }
+function renderSettingsUI() {
+  const box = $('#setBox'); if (!box) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const ed = syncSignedIn() && can('lists'); if (!ed) { box.innerHTML = '<p class="dim">هذه الشاشة لمن عنده صلاحية تعديل القوائم والهيكل.</p>'; return; }
+  const lg = loadLogo();
+  box.innerHTML = '<div class="io-box"><h3>اسم البرنامج</h3><p class="hint">يظهر في الأعلى وفي شاشة الدخول وعنوان الصفحة.</p><label>الاسم <input id="trApp" value="' + esc(TREE.a || ($('.moh-name') || {}).textContent || '') + '" autocomplete="off"></label><div class="actions"><button type="button" class="primary" data-tr="app">💾 حفظ الاسم</button></div></div>' +
+    (!LOGO_ON ? '' : '<div class="io-box"><h3>شعار البرنامج</h3><p class="hint">يظهر في الأعلى وفي شاشة الدخول. تُصغَّر الصورة تلقائياً لتبقى صغيرة جداً (حوالي 5 إلى 9 كيلوبايت).</p><div class="wm-row">' + (lg && lg.data ? '<img src="' + lg.data + '" alt="">' : '') + '<button type="button" data-tr="logo">🖼️ ' + (lg && lg.data ? 'تغيير الشعار' : 'اختيار شعار') + '</button>' + (lg && lg.data ? '<button type="button" data-tr="logodel">إزالة</button>' : '') + '</div></div>') +
+    (!WM_ON ? '' : '<div class="io-box"><h3>العلامة المائية في شاشة العرض</h3><p class="hint">شعار شفاف جداً خلف جدول كل مصرف. شعار المصرف له الأولوية، وإن لم يوجد يُستخدم شعار دائرته. البيانات تبقى فوقه دائماً.</p>' +
+    (TREE.d.length ? TREE.d.map(d => '<h4>' + esc(d.n) + '</h4>' + wmRow('d:' + d.n, 'شعار الدائرة') + (d.b || []).map(b => wmRow('b:' + b.n, b.n)).join('')).join('') : '<p class="dim">أضف الدوائر والمصارف من تبويب «القوائم» أولاً.</p>') +
+    '<p class="hint">الحد: كل صورة تُصغَّر تلقائياً (حوالي 5 إلى 18 كيلوبايت) والمجموع لكل الصور حوالي 850 كيلوبايت، أي نحو 40 صورة أو أكثر.</p></div>');
+}
+function renderTreeUI() {
+  try { renderSettingsUI(); } catch (e) {}
+  const box = $('#treeBox'); if (!box) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const ed = syncSignedIn() && can('lists');
+  box.innerHTML = '<h3>🏛️ الهيكل: الوزارة › دوائر الصحة › المصارف</h3><p class="hint">هذه الأسماء تظهر في شاشة إنشاء الحساب (اختيار فقط) وفي «عرض حسب» وفي قوائم المصارف. لا يمكن تعديل اسم: احذفه وأضف الاسم الصحيح.</p>' +
+    (ed ? '<label>الوزارة <input id="trMin" value="' + esc(TREE.m) + '" autocomplete="off"></label><div class="actions"><button type="button" class="primary" data-tr="min">💾 حفظ اسم الوزارة</button></div>' : '<p><b>' + esc(TREE.m || '—') + '</b></p>') +
+    TREE.d.map((d, i) => '<div class="io-box"><h3>' + esc(d.n) + '</h3><h3>' + (ed ? ' <button type="button" class="list-remove" data-tr="deldept" data-i="' + i + '" title="حذف الدائرة">✕</button>' : '') + '</h3><div class="list-chips">' +
+      ((d.b || []).map((b, j) => '<span class="list-chip custom">' + esc(b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + (WM['b:' + b.n] ? ' 🖼️' : '') + (ed ? ' <button type="button" class="list-remove" data-tr="flip" data-i="' + i + '" data-j="' + j + '" title="تبديل النوع">⇄</button> <button type="button" class="list-remove" data-tr="delbank" data-i="' + i + '" data-j="' + j + '" title="حذف">✕</button>' : '') + '</span>').join('') || '<span class="dim">لا توجد مصارف</span>') + '</div>' +
+      (ed ? '<div class="list-add"><input type="text" id="trB' + i + '" placeholder="اسم المصرف" autocomplete="off"><select id="trT' + i + '"><option value="r">مصرف رئيسي</option><option value="s">مصرف فرعي</option></select><button type="button" class="primary" data-tr="addbank" data-i="' + i + '">➕ إضافة مصرف</button></div>' : '') + '</div>').join('') +
+    (ed ? '<div class="list-add"><input type="text" id="trD" placeholder="اسم دائرة الصحة" autocomplete="off"><button type="button" class="primary" data-tr="adddept">➕ إضافة دائرة</button></div>' : '');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-tr]'); if (!b || !((($('#treeBox') || {}).contains && $('#treeBox').contains(b)) || (($('#setBox') || {}).contains && $('#setBox').contains(b)))) return;
+  if (!(syncSignedIn() && can('lists'))) { toast('ما عندك صلاحية'); return; }
+  const k = b.dataset.tr, i = +b.dataset.i, j = +b.dataset.j;
+  if (k === 'wm') { wmTarget = b.dataset.k; let f = $('#wmFile'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'wmFile'; f.style.display = 'none'; document.body.appendChild(f); f.addEventListener('change', async () => { const fl = f.files && f.files[0]; f.value = ''; if (!fl || !wmTarget) return; try { WM[wmTarget] = await downscaleImage(fl); await saveWm('تم حفظ الشعار'); try { auditLog('تعديل الهيكل', 'شعار: ' + wmTarget.slice(2)); } catch (e) {} } catch (er) { toast('تعذّر استخدام الصورة: ' + (er.message || '')); } }); } f.click(); return; }
+  if (k === 'logo') { $('#logoFile').click(); return; }
+  if (k === 'logodel') { await setLogo(''); return; }
+  if (k === 'wmdel') { delete WM[b.dataset.k]; await saveWm('تمت إزالة الشعار'); return; }
+  const clean = v => String(v || '').trim().replace(/\s+/g, ' ');
+  const allBanks = () => treeBanks().map(x => x.n);
+  if (k === 'app') { await setAppName($('#trApp').value); }
+  else if (k === 'min') { TREE.m = clean($('#trMin').value).slice(0, 70); if (!TREE.m) { toast('اكتب اسم الوزارة'); return; } await saveTree('تم حفظ الوزارة'); auditLog('تعديل الهيكل', 'الوزارة: ' + TREE.m); }
+  else if (k === 'adddept') { const n = clean($('#trD').value).slice(0, 70); if (!n) return; if (!TREE.m) { toast('اكتب اسم الوزارة أولاً'); return; } if (TREE.d.some(d => d.n === n)) { toast('الدائرة موجودة'); return; } TREE.d.push({ n, b: [] }); await saveTree('تمت إضافة الدائرة'); auditLog('تعديل الهيكل', 'إضافة دائرة: ' + n); }
+  else if (k === 'deldept') { const d = TREE.d[i]; if (!d) return; if ((d.b || []).length) { toast('احذف مصارف الدائرة أولاً'); return; } if (!confirm('حذف الدائرة «' + d.n + '»؟')) return; TREE.d.splice(i, 1); await saveTree('تم حذف الدائرة'); auditLog('تعديل الهيكل', 'حذف دائرة: ' + d.n); }
+  else if (k === 'addbank') { const n = clean($('#trB' + i).value).slice(0, 70), t = $('#trT' + i).value === 'r' ? 'r' : 's'; if (!n) return; if (allBanks().includes(n)) { toast('اسم المصرف موجود'); return; } (TREE.d[i].b = TREE.d[i].b || []).push({ n, t }); await saveTree('تمت إضافة المصرف'); auditLog('تعديل الهيكل', 'إضافة مصرف: ' + n + ' • ' + TREE.d[i].n + ' • ' + TYPE_NAME[t]); }
+  else if (k === 'flip') { const x = TREE.d[i].b[j]; x.t = x.t === 'r' ? 's' : 'r'; await saveTree('تم تغيير النوع'); auditLog('تعديل الهيكل', x.n + ' ← ' + TYPE_NAME[x.t]); }
+  else if (k === 'delbank') { const x = TREE.d[i].b[j]; if (!confirm('حذف المصرف «' + x.n + '» من الهيكل؟ بياناته وحسابات موظفيه لا تُحذف لكنه لن يظهر في الاختيارات.')) return; TREE.d[i].b.splice(j, 1); await saveTree('تم حذف المصرف'); auditLog('تعديل الهيكل', 'حذف مصرف: ' + x.n); }
+});
+const _rl = renderListsUI;
+renderListsUI = function () { _rl(); const box = $('#listsBox'); if (!box) return; box.insertAdjacentHTML('afterbegin', '<div class="io-box" id="treeBox"></div>'); renderTreeUI(); };
+try { renderListsUI(); } catch (e) {}
+loadTree(); setInterval(loadTree, 300000); if (WM_ON) { loadWm(); setInterval(loadWm, 600000); }
+setInterval(() => { try { if (syncSignedIn() && window.FB && FB.rtEnabled && FB.rtEnabled() && Date.now() - (window.__clkAt || 0) > 1800000) { window.__clkAt = Date.now(); syncClock(); } } catch (e) {} }, 3000);
+const _sw6 = switchTab;
+switchTab = function (name) { _sw6(name); if (name === 'settings') { try { renderSettingsUI(); } catch (e) {} } };
+
+
 // ================= blood network: select-only lists, dates, display, live signals =================
 const NEXT_FIELD = { enBlood: 'enProd', enProd: 'enAmt', rqBlood: 'rqProd', rqProd: 'rqQty' };
 function bankChoices() {
   const s = new Set(getList('bloodBankName')); Object.keys(stockByBank()).forEach(b => s.add(b));
   try { allBanks().forEach(b => s.add(b)); } catch (e) {}
+  try { treeBanks().forEach(b => s.add(b.n)); } catch (e) {}
   return Array.from(s).filter(Boolean).sort((a, b) => a.localeCompare(b, 'ar'));
 }
-function pickValues(kind) { return kind === 'blood' ? getList('blood') : kind === 'product' ? getList('product') : bankChoices(); }
+function pickValues(kind) { return kind === 'blood' ? getList('blood') : kind === 'product' ? getList('product') : kind === 'units' ? getList('units').slice().sort((a, b) => (Number(a) - Number(b)) || a.localeCompare(b)) : bankChoices(); }
 function openPick(el) {
   const dlg = $('#pickDlg'); if (!dlg || el.disabled) return;
   const vals = pickValues(el.dataset.pick);
@@ -2603,11 +2738,23 @@ const DISP_MODES = [['auto', 'تلقائي'], ['full', 'جداول كاملة'],
 const defMode = () => localStorage.getItem(MODE_DEF_KEY) || 'auto';
 const effMode = () => { const m = localStorage.getItem(MODE_KEY); return m && DISP_MODES.some(x => x[0] === m) ? m : defMode(); };
 const modeName = m => (DISP_MODES.find(x => x[0] === m) || ['', m])[1];
+// view by: ministry (main banks) / health department / one bank
+const VIEW_KEY = PFX + 'dispView.v1', VDEPT_KEY = PFX + 'dispDept.v1', VIEW_DEF_KEY = PFX + 'dispViewDef.v1';
+const VIEWS = [['min', 'وزارة الصحة (المصارف الرئيسية)'], ['dept', 'دائرة صحة'], ['bank', 'مصرف']];
+function defViewObj() { try { return JSON.parse(localStorage.getItem(VIEW_DEF_KEY)) || {}; } catch (e) { return {}; } }
+const effView = () => { const v = localStorage.getItem(VIEW_KEY) || defViewObj().v; return VIEWS.some(x => x[0] === v) ? v : 'min'; };
+const effDept = () => { const names = TREE.d.map(d => d.n); const d = localStorage.getItem(VDEPT_KEY) || defViewObj().d; return names.includes(d) ? d : (names[0] || ''); };
+function visibleBanks(banks) {
+  if (treeEmpty()) return banks;
+  const v = effView(), d = effDept();
+  return banks.filter(b => { const i = bankInfo(b); return i && (v === 'min' ? i.t === 'r' : i.d === d); });
+}
 let dispPrev = null; const dispChanged = new Set(); const dispFlash = new Set();
 function bankData() {
   const sb = stockByBank(); const all = {};
   Object.keys(sb).forEach(b => { all[b] = sb[b]; });
   getList('bloodBankName').forEach(b => { if (!all[b]) all[b] = { cells: {}, last: '' }; });
+  try { treeBanks().forEach(b => { if (!all[b.n]) all[b.n] = { cells: {}, last: '' }; }); } catch (e) {}
   return all;
 }
 function bankDims(sb, show, mode) {
@@ -2639,13 +2786,14 @@ function tblHtml(cells, mode) {
   bl.forEach(g => { h += '<tr><th dir="ltr">' + esc(g) + '</th>' + prods.map(p => { const c = (cells[g] || {})[p]; if (mode === 'hide0' && (!c || c.qty <= 0)) return '<td class="nil"></td>'; const st = cellState(c); return '<td class="' + st + '"><b>' + (c ? c.qty : 0) + '</b></td>'; }).join('') + '</tr>'; });
   return h + '</tbody></table>';
 }
+function wmStyle(b) { const w = wmFor(b); return w ? ' style="--wm:url(' + w + ')"' : ''; }
 function sumCard(name, b, fl) {
   const f = freshness(b.last), tot = g => Object.keys(b.cells[g] || {}).reduce((a, p) => a + b.cells[g][p].qty, 0);
-  return '<article class="bk sm ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(name) + '" title="' + esc(f.txt) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(name) + '</h3></header><div class="tiles">' +
+  return '<article class="bk sm ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(name) + '"' + wmStyle(name) + ' title="' + esc(f.txt) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(name) + '</h3></header><div class="tiles">' +
     getList('blood').map(g => { const t = tot(g); return '<div class="t ' + (t <= 0 ? 'out' : t <= DEF_LOW ? 'low' : 'ok') + '"><s dir="ltr">' + esc(g) + '</s><b>' + t + '</b></div>'; }).join('') + '</div></article>';
 }
 function renderDisplayNotes(sb, sel) {
-  const rv = requestsView(), now = Date.now();
+  const rv = requestsView(), now = srvNow().getTime();
   const pend = rv.filter(v => !v.apps.length), apprs = rv.filter(v => v.apps.length && now - new Date(v.apps[v.apps.length - 1].cr).getTime() < 72 * 3600000);
   let h = '';
   if (sel !== '__all__') h += '<button type="button" class="note back" data-note="back">▶ كل المصارف</button>';
@@ -2656,7 +2804,7 @@ function renderDisplayNotes(sb, sel) {
   return { pend, apprs };
 }
 function showRequestsDialog() {
-  const rv = requestsView().sort((a, b) => a.r.cr < b.r.cr ? 1 : -1), now = Date.now();
+  const rv = requestsView().sort((a, b) => a.r.cr < b.r.cr ? 1 : -1), now = srvNow().getTime();
   const list = rv.filter(v => !v.apps.length || now - new Date(v.apps[v.apps.length - 1].cr).getTime() < 72 * 3600000).slice(0, 40);
   $('#reqDlgBody').innerHTML = '<h2>📨 الطلبات والموافقات</h2>' + (list.length ? list.map(reqCardHtml).join('') : '<p class="dim">لا توجد طلبات حالياً.</p>');
   const d = $('#reqDlg'); if (!d.open) d.showModal();
@@ -2664,39 +2812,47 @@ function showRequestsDialog() {
 function renderDisplay() {
   const box = $('#dispBox'); if (!box) return;
   const sb = bankData(), banks = Object.keys(sb).sort((a, b) => a.localeCompare(b, 'ar'));
-  let sel = localStorage.getItem(DISP_KEY) || '__all__'; if (sel !== '__all__' && !sb[sel]) sel = '__all__';
+  const vis = visibleBanks(banks);
+  let sel = localStorage.getItem(DISP_KEY) || '__all__'; if (sel !== '__all__' && !vis.includes(sel)) sel = '__all__';
   // change detection for «يوجد تحديث»
   const sig = {}; banks.forEach(b => { sig[b] = sb[b].last + '|' + Object.keys(sb[b].cells).length; });
   if (dispPrev) banks.forEach(b => { if (dispPrev[b] !== undefined && dispPrev[b] !== sig[b]) { dispChanged.add(b); } });
   dispPrev = sig;
-  const s = $('#dispSel'); if (s && document.activeElement !== s) s.innerHTML = '<option value="__all__"' + (sel === '__all__' ? ' selected' : '') + '>🏥 كل المصارف</option>' + banks.map(b => '<option value="' + esc(b) + '"' + (sel === b ? ' selected' : '') + '>' + esc(b) + '</option>').join('');
+  const s = $('#dispSel'); if (s && document.activeElement !== s) s.innerHTML = '<option value="__all__"' + (sel === '__all__' ? ' selected' : '') + '>🏥 كل المصارف</option>' + vis.map(b => '<option value="' + esc(b) + '"' + (sel === b ? ' selected' : '') + '>' + esc(b) + '</option>').join('');
+  { const vs = $('#dispView'), ds = $('#dispDept'), dl = $('#dispDeptL'), tv = !treeEmpty(); const vw = effView();
+    if (vs && document.activeElement !== vs) vs.innerHTML = VIEWS.map(x => '<option value="' + x[0] + '"' + (vw === x[0] ? ' selected' : '') + '>' + (x[0] === 'min' && TREE.m ? esc(TREE.m) + ' (المصارف الرئيسية)' : x[1]) + '</option>').join('');
+    if (ds && document.activeElement !== ds) ds.innerHTML = TREE.d.map(d => '<option value="' + esc(d.n) + '"' + (effDept() === d.n ? ' selected' : '') + '>' + esc(d.n) + '</option>').join('');
+    if (dl) dl.style.display = (tv && vw !== 'min') ? '' : 'none'; const vl = vs && vs.closest('label'); if (vl) vl.style.display = tv ? '' : 'none'; }
   const ms = $('#dispMode'); if (ms && document.activeElement !== ms) ms.innerHTML = '<option value="">افتراضي الإدارة (' + esc(modeName(defMode())) + ')</option>' + DISP_MODES.map(m => '<option value="' + m[0] + '"' + (localStorage.getItem(MODE_KEY) === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('');
-  const am = $('#dispAdminMode'); if (am) am.style.display = isListAdmin() ? '' : 'none';
+  const am = $('#dispAdminMode'); if (am) am.style.display = (syncSignedIn() && can('dispmode')) ? '' : 'none';
   renderDisplayNotes(sb, sel);
-  const show = sel === '__all__' ? banks : [sel];
+  const show = sel === '__all__' ? vis : [sel];
   const top = box.getBoundingClientRect().top; const H = Math.max(220, window.innerHeight - Math.max(0, top) - 6), W = box.clientWidth || window.innerWidth;
   box.style.height = H + 'px';
   const L = layoutFor(show.length, effMode(), sb, show, W - 4, H - 4);
   const h = '<section class="dsp-banks ' + L.mode + '" style="--fs:' + L.fs.toFixed(1) + 'px;grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(show.length / L.cols) + ',minmax(0,1fr))">' + (show.length ? show.map(b => {
     const f = freshness(sb[b].last), fl = dispFlash.has(b);
-    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(b) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode) + '</article>';
-  }).join('') : '<p class="dim big">لا توجد مصارف مسجلة بعد. تظهر المصارف تلقائياً بعد دخول موظفيها.</p>') + '</section>';
+    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"' + wmStyle(b) + '><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(b) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode) + '</article>';
+  }).join('') : '<p class="dim big">لا توجد مصارف لهذا العرض.</p>') + '</section>';
   if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   const t = $('#dispTime'); if (t) t.textContent = 'تحديث الشاشة: ' + nowTime();
 }
 function redrawDisplay() { const b = $('#dispBox'); if (b) { b.__h = ''; renderDisplay(); } }
 window.addEventListener('resize', () => { try { redrawDisplay(); } catch (e) {} });
 window.addEventListener('orientationchange', () => setTimeout(() => { try { redrawDisplay(); } catch (e) {} }, 250));
+$('#dispView').addEventListener('change', e => { localStorage.setItem(VIEW_KEY, e.target.value); localStorage.setItem(DISP_KEY, '__all__'); redrawDisplay(); });
+$('#dispDept').addEventListener('change', e => { localStorage.setItem(VDEPT_KEY, e.target.value); localStorage.setItem(DISP_KEY, '__all__'); redrawDisplay(); });
 $('#dispSel').addEventListener('change', e => { localStorage.setItem(DISP_KEY, e.target.value); redrawDisplay(); });
 $('#dispMode').addEventListener('change', e => { if (e.target.value) localStorage.setItem(MODE_KEY, e.target.value); else localStorage.removeItem(MODE_KEY); redrawDisplay(); });
 $('#dispAdminMode').addEventListener('click', async () => {
-  const m = effMode(); const r = await callBridgeAsync('sheetsPutRange', 'الإعدادات!A2', JSON.stringify([['DISPMODE', m]]));
-  if (r && r.status === 'ok') { localStorage.setItem(MODE_DEF_KEY, m); localStorage.removeItem(MODE_KEY); toast('تم: نمط «' + modeName(m) + '» أصبح الافتراضي للجميع'); redrawDisplay(); } else toast('تعذّر الحفظ: ' + ((r && r.message) || ''));
+  const m = effMode(); const r = await callBridgeAsync('sheetsPutRange', 'الإعدادات!A2', JSON.stringify([['DISPMODE', m, ''], ['DISPVIEW', effView(), effDept()]]));
+  if (r && r.status === 'ok') { localStorage.setItem(MODE_DEF_KEY, m); localStorage.setItem(VIEW_DEF_KEY, JSON.stringify({ v: effView(), d: effDept() })); localStorage.removeItem(MODE_KEY); localStorage.removeItem(VIEW_KEY); localStorage.removeItem(VDEPT_KEY); toast('تم: النمط وطريقة العرض أصبحا الافتراضي للجميع'); redrawDisplay(); } else toast('تعذّر الحفظ: ' + ((r && r.message) || ''));
 });
 async function loadDefaultMode() {
   try { if (window.FB && FB.dropSmall) FB.dropSmall('settings'); const r = await callBridgeAsync('sheetsGetRange', 'الإعدادات!A1'); if (!r || r.status !== 'ok') return;
     const row = (r.rows || []).find(x => x[0] === 'DISPMODE'); const m = row && DISP_MODES.some(d => d[0] === row[1]) ? row[1] : 'auto';
-    if (m !== defMode()) { localStorage.setItem(MODE_DEF_KEY, m); redrawDisplay(); }
+    const vr = (r.rows || []).find(x => x[0] === 'DISPVIEW'); if (vr) localStorage.setItem(VIEW_DEF_KEY, JSON.stringify({ v: vr[1], d: vr[2] }));
+    if (m !== defMode() || vr) { localStorage.setItem(MODE_DEF_KEY, m); redrawDisplay(); }
   } catch (e) {}
 }
 // taps: bank -> enlarge, notices, background -> menu
@@ -2729,7 +2885,7 @@ function liveSync() {
   rtTimer = setTimeout(() => { rtLastSync = Date.now(); if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }, wait);
 }
 async function followRelease(b) {
-  try { if (!b || b === BUILD_ID || isListAdmin() || !window.PAGE_LOADER) return;
+  try { if (!b || b === BUILD_ID || (syncSignedIn() && can('release')) || !window.PAGE_LOADER) return;
     const t = await fetchLatestPage(true); if (buildOf(t) !== b) return;
     await pageCachePut(t); toast('تحديث جديد، جارٍ إعادة التشغيل…'); setTimeout(() => location.reload(), 600);
   } catch (e) {}
@@ -2738,6 +2894,9 @@ function onSignal(key, val) {
   if (key === 'app') { if (val && val.b) followRelease(val.b); return; }
   if (key === 'lists') { doSync(true, false).catch(() => {}); return; }
   if (key === 'settings') { loadDefaultMode(); return; }
+  if (key === 'clk') return;
+  if (key === 'wm') { loadWm(); return; }
+  if (key === 'tree') { loadTree(); return; }
   if (key === '*') { if (val && val.app && val.app.b) followRelease(val.app.b); }
   liveSync();
 }
@@ -2751,11 +2910,11 @@ setInterval(() => {
 const _awu = applyWebUpdate;
 applyWebUpdate = async function () {
   const nb = buildOf(pendingPageText || '');
-  try { if (isListAdmin() && nb && window.FB && FB.rtRelease) await Promise.race([FB.rtRelease(nb), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+  try { if (syncSignedIn() && can('release') && nb && window.FB && FB.rtRelease) await Promise.race([FB.rtRelease(nb), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
   return _awu();
 };
 function applyUpdateVisibility() {
-  const adm = isListAdmin();
+  const adm = syncSignedIn() && can('release');
   const hb = $('#btnHeaderUpdate'); if (hb) hb.style.display = adm ? '' : 'none';
   const ub = $('#btnCheckUpdate'); if (ub) { const box = ub.closest('.io-box'); if (box) box.style.display = adm ? '' : 'none'; }
 }
@@ -2816,8 +2975,8 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
     '<label>الاسم الكامل <input id="nsName" autocomplete="off"></label>' +
     '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
     '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="text" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
-    '<label>اسم المصرف <input id="nsBank" autocomplete="off"></label><input id="nsDir" type="hidden" value="شبكة الدم">' +
-    '<label>الصلاحيات <select id="nsPerm"><option value="">مدخل (الإدخال والتعديل والاستعلام والاستيراد والتصدير)</option><option value="export">عرض فقط</option></select></label>' +
+    '<label>المصرف <span id="nsBankW"></span></label>' +
+    '<label>الصلاحيات <select id="nsPerm"><option value="stock,import,export">مدخل: رصيد مصرفه والاستيراد والتصدير</option><option value="stock,reqcreate,reqrespond,import,export">موظف مختص: مدخل + إنشاء الطلبات والرد على طلبات المصارف</option><option value="export">عرض فقط</option></select></label>' +
     '<div class="actions"><button id="btnStaffCreate" class="primary">✅ إنشاء الحساب</button></div><p id="nsMsg" class="hint"></p></div>' +
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
     '<h3 style="margin-top:16px">🔐 كود الدعوة للتسجيل</h3><p>بدون كود: أي واحد يقدر يسجل حساب (وينتظر موافقتك). مع كود: لازم يكتب الكود الصحيح حتى ينشأ حسابه. اترك الحقل فارغاً واحفظ لإلغاء الكود.</p>' +
@@ -2836,6 +2995,8 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
     finally { btn.disabled = false; }
   });
 
+  window.__refreshStaffBanks = () => { const w = $('#nsBankW'); if (w) { const cur = ($('#nsBank') || {}).value || ((treeBanks()[0] || {}).n) || ''; w.innerHTML = treeBankSelectHtml('', cur, 'nsBank'); } };
+  window.__refreshStaffBanks();
   const me0 = () => window.FB.state();
   async function renderUsers() {
     const box = $('#fbUsers'); box.textContent = 'جارٍ التحميل…';
@@ -2844,14 +3005,14 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
       try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
-      const PL = [['stock', 'تعديل رصيد مصرفه'], ['request', 'الطلبات والموافقات'], ['lists', 'تعديل القوائم'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين']];
-      const DEF = { entry: ['stock', 'request', 'import', 'export'], viewer: ['export'] };
+      const PL = [['stock', 'تعديل رصيد مصرفه'], ['reqcreate', 'إنشاء طلب'], ['reqrespond', 'الرد على طلبات المصارف'], ['lists', 'تعديل القوائم والهيكل والشعار'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين (تفعيل وتعطيل)'], ['dispmode', 'تغيير العرض الافتراضي'], ['editany', 'تعديل بيانات أي مصرف'], ['release', 'إصدار التحديث']];
+      const DEF = { entry: ['stock', 'import', 'export'], viewer: ['export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
         '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
         '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
-        '<label style="display:block;margin:6px 0">المصرف <input type="text" class="uBank" list="dl-bloodBankName" value="' + esc(u.bank || u.reqbank || '') + '" style="width:100%;padding:8px"></label>' +
+        '<div class="hint" style="margin:4px 0">' + ((u.reqdept || u.reqbank) ? 'طلب التسجيل: ' + esc([u.reqmin, u.reqdept, u.reqbank].filter(Boolean).join(' › ')) : '') + '</div><label style="display:block;margin:6px 0">المصرف ' + treeBankSelectHtml('uBank', u.bank || u.reqbank || '') + '</label>' +
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
@@ -2863,13 +3024,13 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
   $('#btnStaffCreate').addEventListener('click', async () => {
     const msg = $('#nsMsg'), btn = $('#btnStaffCreate'), pv = $('#nsPerm').value;
-    const bank = $('#nsBank').value.trim(), dir = $('#nsDir').value.trim();
-    if (!bank) { msg.textContent = 'اكتب اسم المصرف.'; return; }
+    const bank = ($('#nsBank') || {}).value || '', dir = deptOfBank(bank);
+    if (!bank) { msg.textContent = 'اختر المصرف. إذا القائمة فارغة أضف المصارف من تبويب القوائم.'; return; }
     btn.disabled = true; msg.textContent = 'جارٍ إنشاء الحساب…';
     try {
       const r = await window.FB.createStaff({ username: $('#nsUser').value, password: $('#nsPass').value, name: $('#nsName').value, role: 'entry',
         perms: pv || 'stock,request,import,export', inst: { d: dir, b: bank } });
-      try { learnValue('bloodBankName', bank); auditLog('إنشاء حساب موظف', r.username + ' • ' + bank); } catch (e2) {}
+      try { auditLog('إنشاء حساب موظف', r.username + ' • ' + bank); } catch (e2) {}
       msg.textContent = 'تم إنشاء الحساب. أعطِ الموظف اسم المستخدم «' + r.username + '» وكلمة المرور، ويدخل مباشرة.';
       ['nsName', 'nsUser', 'nsPass'].forEach(i => { $('#' + i).value = ''; }); renderUsers();
     } catch (e) { msg.textContent = 'تعذّر: ' + (e.message || ''); }
@@ -2891,14 +3052,14 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
       if (ev.target.classList.contains('uSave')) {
         const turnOn = ev.target.dataset.act === 'on';
         if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
-        const bk = tr.querySelector('.uBank').value.trim(); if (turnOn && !bk && role !== 'admin') { alert('اكتب اسم المصرف قبل الموافقة'); return; }
-        await window.FB.setUser(uid, turnOn, role, perms, bk ? { d: 'شبكة الدم', b: bk } : undefined);
-        try { if (turnOn && bk) learnValue('bloodBankName', bk); auditLog(turnOn ? 'تفعيل حساب' : 'تعطيل حساب', ((tr.querySelector('div[style*="font-weight:700"]') || {}).textContent || uid) + (bk ? ' • ' + bk : '')); } catch (e2) {}
+        const bk = tr.querySelector('.uBank').value.trim(); if (turnOn && !bk && role !== 'admin') { alert('اختر المصرف قبل الموافقة'); return; }
+        await window.FB.setUser(uid, turnOn, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined);
+        try { auditLog(turnOn ? 'تفعيل حساب' : 'تعطيل حساب', ((tr.querySelector('div[style*="font-weight:700"]') || {}).textContent || uid) + (bk ? ' • ' + bk : '')); } catch (e2) {}
       } else if (ev.target.classList.contains('uRoleSave')) {
         const active = tr.dataset.active === '1';
         if (uid === st.uid && role !== 'admin') { alert('لا يمكنك إزالة دور المدير عن نفسك'); return; }
         const bk2 = tr.querySelector('.uBank').value.trim();
-        await window.FB.setUser(uid, active, role, perms, bk2 ? { d: 'شبكة الدم', b: bk2 } : undefined);
+        await window.FB.setUser(uid, active, role, perms, bk2 ? { d: deptOfBank(bk2), b: bk2 } : undefined);
       } else return;
       renderUsers();
     } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); }
@@ -2927,7 +3088,7 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
   function sync() {
     const st = window.FB.state();
     updateJoinBadge();
-    reg.style.display = st.status === 'signed_in' ? 'none' : '';
+    reg.style.display = 'none';
     const isAdmin = st.status === 'signed_in' && (st.role === 'admin' || (typeof can === 'function' && can('users')));
     const inv = adm.querySelectorAll('h3')[1]; const full = st.role === 'admin';
     adm.querySelectorAll('h3:nth-of-type(2), h3:nth-of-type(2) ~ *').forEach(e => { e.style.display = full ? '' : 'none'; });
@@ -2950,7 +3111,7 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
  g.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;display:none;overflow:auto;direction:rtl;font-family:Tajawal,sans-serif');
  g.innerHTML='<div style="max-width:420px;margin:0 auto;padding:24px 16px">'+
  '<div style="background:#fff;border-radius:16px;padding:20px">'+
- '<h2 style="margin:0 0 12px;color:#166534;text-align:center">شبكة الدم</h2>'+
+ '<div style="text-align:center"><img id="gLogo" alt="" style="display:none;max-height:90px;max-width:160px;margin:0 auto 6px;border-radius:10px"></div><h2 id="gTitle" style="margin:0 0 12px;color:#166534;text-align:center">شبكة الدم</h2>'+
  '<div id="gLogin"><h3 style="margin:0 0 8px">تسجيل الدخول</h3>'+
  '<input id="gUser" placeholder="اسم المستخدم" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="gPass" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
@@ -2963,7 +3124,7 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
  '<input id="rName" placeholder="الاسم الكامل" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rUser" placeholder="اسم المستخدم (انكليزي صغير واراقم)" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rPass" type="password" placeholder="كلمة المرور (8 احرف على الاقل)" dir="ltr" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<input id="rBank" placeholder="اسم المصرف (مستشفاك / مصرفك)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
+ '<div id="rTree"><select id="rMin" aria-label="الوزارة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rDept" aria-label="دائرة الصحة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rBank" aria-label="المصرف" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select></div><p id="rTreeNote" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"></p>'+
  '<input id="rInvite" placeholder="كود الدعوة (يعطيك اياه المدير)" dir="ltr" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<button id="gBtnReg" style="width:100%;padding:13px;margin-top:8px;background:#166534;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">انشاء الحساب</button>'+
  '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToLogin" style="color:#1d4ed8">رجوع لتسجيل الدخول</a></p></div>'+
@@ -2976,7 +3137,23 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
  function hide(){g.style.display='none';document.body.style.overflow='';if(tm){clearInterval(tm);tm=null}
   try{if(typeof institutionComplete==='function'&&!institutionComplete())openInstitutionDialog(true)}catch(e){}}
  function check(){if(window.FB.state().status==='signed_in')hide();else show()}
- $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('')};
+ var TR=null,treeOk=false;
+ function fillSel(id,arr,keep){var s=$(id);s.innerHTML=arr.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'">'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');s.selectedIndex=-1;if(keep)s.value=keep;}
+ function showBrand(t){try{var n=(t&&t.a)||localStorage.getItem('bloodNet.appnameT');if(n){$('#gTitle').textContent=n;document.title=n}var lg=t&&t.g;if(lg){var im=$('#gLogo');im.src=lg;im.style.display=''}}catch(e){}}
+ function onMin(){var m=$('#rMin').value;var ds=(TR&&TR.d||[]).filter(function(d){return d.b&&d.b.length}).map(function(d){return d.n});fillSel('#rDept',ds);fillSel('#rBank',[]);}
+ function onDept(){var dn=$('#rDept').value;var d=(TR.d||[]).filter(function(x){return x.n===dn})[0];fillSel('#rBank',d?d.b.map(function(b){return b.n}):[]);var s=$('#rBank');if(s.options.length===1){s.selectedIndex=0}}
+ async function loadTreeGate(){
+  var n=$('#rTreeNote');
+  try{TR=await window.FB.getTree();}catch(e){TR=null;treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='تعذّر تحميل قوائم الوزارة والدوائر والمصارف. تأكد من الإنترنت ثم أعد فتح الصفحة.';return}
+  showBrand(TR);
+  var has=TR&&TR.d&&TR.d.some(function(d){return d.b&&d.b.length});
+  if(!has){treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='لم يُجهَّز هيكل الوزارة والدوائر والمصارف بعد. إذا كنت أول مدير: أنشئ حسابك الآن، ثم فعّله من لوحة Firebase (الخطوات عند من سلّمك التطبيق) وأضف الهيكل من تبويب القوائم.';return}
+  treeOk=true;n.style.display='none';$('#rTree').style.display='';fillSel('#rMin',[TR.m||'الوزارة']);$('#rMin').selectedIndex=0;onMin();
+ }
+ $('#rMin').onchange=onMin;$('#rDept').onchange=onDept;
+ try{window.FB.getTree().then(function(t){showBrand(t)}).catch(function(){})}catch(e){}
+ try{var an=localStorage.getItem('bloodNet.appnameT');if(an){$('#gTitle').textContent=an;document.title=an}}catch(e){}
+ $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('');loadTreeGate()};
  $('#gForgot').onclick=function(e){e.preventDefault();var b=$('#gForgotBox');b.style.display=b.style.display==='none'?'':'none'};
  $('#gToLogin').onclick=function(e){e.preventDefault();$('#gReg').style.display='none';$('#gLogin').style.display='';msg('')};
  $('#gBtnLogin').onclick=async function(){
@@ -2986,7 +3163,8 @@ setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
   }catch(e){msg(e.message||'تعذر الدخول')}finally{b.disabled=false}};
  $('#gBtnReg').onclick=async function(){
   var b=this;b.disabled=true;msg('جارٍ انشاء الحساب...',true);
-  try{await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,$('#rBank').value);
+  try{if(treeOk&&(!$('#rMin').value||!$('#rDept').value||!$('#rBank').value))throw new Error('اختر الوزارة ودائرة الصحة والمصرف');
+   await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,treeOk?$('#rBank').value:'',{min:treeOk?$('#rMin').value:'',dept:treeOk?$('#rDept').value:'',noTree:!treeOk});
    $('#gUser').value=$('#rUser').value;$('#rPass').value='';$('#rInvite').value='';$('#gReg').style.display='none';$('#gLogin').style.display='';
    msg('تم انشاء الحساب. انتظر موافقة المدير ثم سجل الدخول.',true);
   }catch(e){msg(e.message||'تعذر انشاء الحساب')}finally{b.disabled=false}};
