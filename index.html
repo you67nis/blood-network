@@ -1,1 +1,31 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شبكة الدم</title>
+<style>body{font-family:Tajawal,sans-serif;background:#7f1d1d;color:#fff;text-align:center;padding-top:30vh;font-size:20px}</style>
+</head>
+<body>
+<div id="ld">جارٍ تحميل التطبيق…</div>
+<script>
+window.FB_CONFIG = {"apiKey": "AIzaSyBOi2Sy6n6baAapRx0z8h-7KI37CvAtg0E", "authDomain": "blood-network-bf89e.firebaseapp.com", "projectId": "blood-network-bf89e", "storageBucket": "blood-network-bf89e.firebasestorage.app", "messagingSenderId": "463910768352", "appId": "1:463910768352:web:500aa7645fb2024cba8a85", "databaseURL": "https://blood-network-bf89e-default-rtdb.firebaseio.com"};
+window.PAGE_LOADER = { url: 'blood-network-core.txt' };
+(function () {
+  var DB = 'nbcache', ST = 'kv', KEY = 'page';
+  function open() { return new Promise(function (res, rej) { try { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore(ST); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
+  function get() { return open().then(function (db) { return new Promise(function (res) { var q = db.transaction(ST).objectStore(ST).get(KEY); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+  function put(v) { return open().then(function (db) { return new Promise(function (res) { var t = db.transaction(ST, 'readwrite'); t.objectStore(ST).put(v, KEY); t.oncomplete = res; t.onerror = res; }); }).catch(function () {}); }
+  function good(t) { return typeof t === 'string' && t.length >= 20000 && t.indexOf('</html>') > -1; }
+  function show(t) { document.open(); document.write(t); document.close(); }
+  function fetchPage() { return fetch(window.PAGE_LOADER.url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); }).then(function (t) { if (!good(t)) throw new Error('bad page'); return t; }); }
+  get().then(function (c) {
+    if (c && good(c.text)) { show(c.text); return; }
+    return fetchPage().then(function (t) { return put({ text: t, at: Date.now() }).then(function () { show(t); }); }).catch(function () {
+      document.getElementById('ld').innerHTML = 'تعذّر تحميل التطبيق. تأكد من الإنترنت ثم أعد فتح الصفحة.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
