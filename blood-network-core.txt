@@ -315,11 +315,13 @@ body.on-display main{padding:4px 6px 6px;max-width:none}
 .bk{display:flex;flex-direction:column;min-width:0;min-height:0;padding:.5em;border-radius:1em;cursor:pointer;overflow:hidden}
 .bk header{margin:0 0 .3em;display:flex;justify-content:space-between;align-items:center;gap:.4em;flex-wrap:nowrap}
 .bk header h3{font-size:1.15em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk .fr{font-size:.62em;white-space:nowrap}
-.bk table.stk{flex:1;width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:.2em;font-size:1em}
-.bk table.stk tbody th{font-size:1.08em}
-.bk table.stk th{font-size:.62em;font-weight:900;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.1}
-.bk table.stk td{text-align:center;border-radius:50%;aspect-ratio:1/1;padding:0;color:#fff;font-weight:900}.bk table.stk td b{font-size:1.2em}
-.bk table.stk td.ok{background:linear-gradient(160deg,#5cb88c,#438a68)}.bk table.stk td.low{background:linear-gradient(160deg,#f3cd72,#e0a83c);color:#4a3505}.bk table.stk td.out{background:linear-gradient(160deg,#da7a70,#bb5049)}.bk table.stk td.nil{background:transparent}
+.bk table.stk{flex:1;width:100%;height:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0;font-size:1em}
+.bk table.stk tbody th{font-size:1.3em}
+.bk table.stk th{font-size:.62em;font-weight:900;padding:.1em;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.1;border:1px solid #dedad6}
+.bk table.stk thead th{background:#edf1f6;color:#41527a;font-size:.95em}
+.bk table.stk tbody th{background:#f6ebe9;color:#7f1d1d}
+.bk table.stk td{text-align:center;padding:0;font-weight:900;border:1px solid #dedad6;box-shadow:none;border-radius:0}.bk table.stk td b{font-size:1.2em}
+.bk table.stk td.ok{background:transparent;color:#2e8b57}.bk table.stk td.low{background:transparent;color:#b45309}.bk table.stk td.out{background:transparent;color:#c0392b}.bk table.stk td.nil{background:transparent}
 .bk table.stk td i{display:none}
 .nodata{font-size:1em;text-align:center;margin:auto}
 .bk.flash{animation:flash 1s 8}@keyframes flash{50%{box-shadow:0 0 0 .4em #f59e0b}}
@@ -1067,7 +1069,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-09.0014';
+const BUILD_ID = '2026-12-09.0024';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
