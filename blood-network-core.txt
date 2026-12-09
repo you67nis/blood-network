@@ -304,6 +304,7 @@ body.on-display.menu-open .dsp-menu{display:block;position:fixed;top:58px;left:8
 body.on-display .dsp-menubtn{display:block;position:fixed;top:6px;right:6px;z-index:61;width:auto;height:38px;border-radius:999px;border:none;background:rgba(15,23,42,.55);color:#fff;font-size:14px;font-weight:900;line-height:1;padding:0 14px;min-width:0}
 body.on-display.menu-open .dsp-menubtn{display:none}
 body.on-display main{padding:4px 6px 6px;max-width:none}
+body.on-display #dispBox{margin-top:38px}
 #dispBox{overflow:auto;-webkit-overflow-scrolling:touch}
 .dsp-banks{display:grid;gap:8px;height:100%;font-size:var(--fs,15px);align-content:stretch}
 .dsp-notes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 128px 6px 0;min-height:0}
@@ -455,6 +456,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
       <div class="actions">
         <button id="btnBackupXlsx" class="primary">📦 نسخة احتياطية (إكسل)</button>
         <button id="btnBackupJson">🗂️ نسخة بيانات الجهاز (JSON)</button>
+        <button id="btnRestoreJson">📥 استيراد ملف تحديث (JSON)</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
       </div>
       <div id="backupResult" class="hint"></div>
     </div>
@@ -1069,7 +1071,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-09.0024';
+const BUILD_ID = '2026-12-09.0144';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1611,6 +1613,7 @@ const PERM_KEYS = ['stock', 'reqcreate', 'reqrespond', 'lists', 'delete', 'impor
 const PERM_DEFAULT = { entry: ['stock', 'reqcreate', 'reqrespond', 'lists', 'import', 'export'], viewer: ['export'] };
 function can(p) {
   try {
+    if (window.OFFLINE_MODE) return p === 'import' || p === 'export';
     const a = getAuth(); if (a.status !== 'signed_in') return true;
     if (a.role === 'admin') return true;
     if (a.perms == null) return (PERM_DEFAULT[a.role] || []).includes(p);
@@ -2266,7 +2269,7 @@ function switchTab(name) {
   document.body.classList.toggle('on-display', name === 'display');
   if (['display', 'entry', 'requests'].includes(name)) { renderAll(); if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }
   if (name === 'io') ioFill();
-  if (name === 'sync') { refreshSyncUI(); if (window.PG && window.PG.refresh) window.PG.refresh(); }
+  if (name === 'sync') { refreshSyncUI(); if (window.PG && window.PG.refresh) window.PG.refresh(); if (window.ARCH && window.ARCH.refresh) window.ARCH.refresh(); }
   window.scrollTo(0, 0);
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -2291,7 +2294,7 @@ async function syncReg(slug) {
   let down = 0, removed = 0;
   for (const cr of res.rows || []) {
     const loc = map.get(cr.id);
-    if (cr.del) { if (loc) { map.delete(cr.id); removed++; } continue; }
+    if (cr.del) { if (loc) { if (loc.dirty && !loc.d) { /* revived locally (archive restore): the local row wins and is pushed below */ } else { map.delete(cr.id); removed++; } } continue; }
     if (cr.bk && cr.cells) cr.cells[4] = cr.bk; // the bank on the server document is the truth
     const cm = (cr.cells && cr.cells[1]) || '';
     if (!loc) { map.set(cr.id, { id: cr.id, c: cr.cells.slice(), d: 0, dirty: 0, sy: 1 }); down++; continue; }
@@ -2473,6 +2476,27 @@ $('#btnBackupJson').addEventListener('click', async () => {
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf(PFX) === 0 && !/session/i.test(k)) data[k] = localStorage.getItem(k); }
   const json = JSON.stringify({ app: 'bloodNetwork', exportedAt: new Date().toISOString(), data }, null, 1);
   await saveOut('device-data-' + fileStamp() + '.json', json, 'application/json', out, 'تم حفظ نسخة بيانات الجهاز');
+});
+$('#btnRestoreJson').addEventListener('click', () => { $('#restoreFile').click(); });
+$('#restoreFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (d && d.app === 'bloodNetworkArchive') {
+        if (!confirm('استرجاع أرشيف «' + (d.label || d.month || '') + '» إلى هذه النسخة؟ تُدمج السجلات ولا تُستبدل.')) return;
+        const ar = archImportData(d, true);
+        if (!ar.ok) { toast(ar.reason); return; }
+        toast('تم استرجاع ' + ar.total + ' سجل من الأرشيف، تُعاد التهيئة'); setTimeout(() => location.reload(), 900); return;
+      }
+      if (!d || d.app !== 'bloodNetwork' || !d.data || typeof d.data !== 'object') { toast('الملف ليس نسخة بيانات شبكة الدم'); return; }
+      if (!confirm('استبدال كل بيانات هذه النسخة بمحتوى الملف؟')) return;
+      Object.keys(d.data).forEach(k => { if (k.indexOf(PFX) === 0 && !/session/i.test(k)) localStorage.setItem(k, String(d.data[k])); });
+      toast('تم استيراد البيانات، تُعاد التهيئة'); setTimeout(() => location.reload(), 900);
+    } catch (err) { toast('تعذّر قراءة الملف: ' + (err.message || '')); }
+  };
+  rd.readAsText(f);
 });
 $('#wipeAll').addEventListener('click', async () => {
   const pc = pendingCount();
@@ -2684,6 +2708,7 @@ document.addEventListener('click', async e => {
 const _rl = renderListsUI;
 renderListsUI = function () { _rl(); const box = $('#listsBox'); if (!box) return; box.insertAdjacentHTML('afterbegin', '<div class="io-box" id="treeBox"></div>'); renderTreeUI(); };
 try { renderListsUI(); } catch (e) {}
+try { renderAppName(); } catch (e) {} try { renderLogo(); } catch (e) {}
 loadTree(); setInterval(loadTree, 300000); if (WM_ON) { loadWm(); setInterval(loadWm, 600000); }
 setInterval(() => { try { if (syncSignedIn() && window.FB && FB.rtEnabled && FB.rtEnabled() && Date.now() - (window.__clkAt || 0) > 1800000) { window.__clkAt = Date.now(); syncClock(); } } catch (e) {} }, 3000);
 const _sw6 = switchTab;
@@ -2858,6 +2883,7 @@ async function loadDefaultMode() {
     const row = (r.rows || []).find(x => x[0] === 'DISPMODE'); const m = row && DISP_MODES.some(d => d[0] === row[1]) ? row[1] : 'auto';
     const vr = (r.rows || []).find(x => x[0] === 'DISPVIEW'); if (vr) localStorage.setItem(VIEW_DEF_KEY, JSON.stringify({ v: vr[1], d: vr[2] }));
     if (m !== defMode() || vr) { localStorage.setItem(MODE_DEF_KEY, m); redrawDisplay(); }
+    (r.rows || []).filter(x => x[0] === 'ARCHIVE' && x[1]).forEach(x => { try { archMarkAdd({ month: x[1], label: x[2] || x[1], at: x[3] || '', by: x[4] || '', total: Number(x[5]) || 0 }); } catch (e) {} });
   } catch (e) {}
 }
 // taps: bank -> enlarge, notices, background -> menu
@@ -2925,6 +2951,165 @@ function applyUpdateVisibility() {
   const ub = $('#btnCheckUpdate'); if (ub) { const box = ub.closest('.io-box'); if (box) box.style.display = adm ? '' : 'none'; }
 }
 setInterval(() => { try { applyUpdateVisibility(); } catch (e) {} }, 3000);
+
+
+// ---------- monthly archive: online admin archives a past month; offline copy accumulates ----------
+const ARCH_PENDING = PFX + 'archPending.v1';
+const ARCH_MARKS = PFX + 'archmarks.v1';
+const ARCH_MONTHS_SEEN = PFX + 'archMonths.v1';
+const ARCH_REGS = ['requests', 'approvals'];
+const ARCH_MN = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+function archLabel(m) { return ARCH_MN[(+m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4); }
+function archCurMonth() { const d = srvNow(); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
+function archRows(m) { const o = {}; ARCH_REGS.forEach(sl => { o[sl] = rload(sl).filter(r => !r.d && String(r.c[2] || '').slice(0, 7) === m); }); return o; }
+function archCount(rows) { return ARCH_REGS.map(sl => rows[sl].length).reduce((a, b) => a + b, 0); }
+function archCode(m, rows) { const s = JSON.stringify(ARCH_REGS.map(sl => rows[sl].map(r => [r.id, r.c]))); return String((parseInt(hashId(m + '|' + s).slice(0, 8), 16) % 900000) + 100000); }
+function archOpenReqs(rows) { return rows.requests.filter(r => String(r.c[5 + REG.requests.fields.findIndex(f => f.k === 'status')] || 'مفتوح') === 'مفتوح').length; }
+function archMarks() { try { return JSON.parse(localStorage.getItem(ARCH_MARKS)) || []; } catch (e) { return []; } }
+function archMarkAdd(mk) { const l = archMarks().filter(x => x.month !== mk.month); l.push(mk); l.sort((a, b) => a.month < b.month ? -1 : 1); try { localStorage.setItem(ARCH_MARKS, JSON.stringify(l)); } catch (e) {} }
+function archMonthsSeen() { try { return JSON.parse(localStorage.getItem(ARCH_MONTHS_SEEN)) || []; } catch (e) { return []; } }
+function archMonthSeenAdd(rec) { const l = archMonthsSeen().filter(x => x.month !== rec.month); l.push(rec); l.sort((a, b) => a.month < b.month ? -1 : 1); try { localStorage.setItem(ARCH_MONTHS_SEEN, JSON.stringify(l)); } catch (e) {} }
+function archPending() { try { return JSON.parse(localStorage.getItem(ARCH_PENDING)) || null; } catch (e) { return null; } }
+
+// Merge an archive file's rows into the local registers. forOnline: restored rows re-upload on next sync.
+function archImportData(d, forOnline) {
+  if (!d || d.app !== 'bloodNetworkArchive' || !d.month || !d.data || typeof d.data !== 'object') return { ok: false, reason: 'الملف ليس ملف أرشيف شبكة الدم' };
+  const rows = {}; let bad = false;
+  ARCH_REGS.forEach(sl => { rows[sl] = (d.data[PFX + 'r.' + sl] || []).filter(r => r && r.id && r.c); if (d.data[PFX + 'r.' + sl] && rows[sl].length !== d.data[PFX + 'r.' + sl].length) bad = true; });
+  if (bad) return { ok: false, reason: 'ملف الأرشيف تالف' };
+  if (String(d.code) !== archCode(d.month, rows)) return { ok: false, reason: 'رمز التحقق داخل الملف لا يطابق محتواه (الملف تالف أو معدّل)' };
+  let added = 0, revived = 0;
+  const now = forOnline ? srvNow().toISOString() : '';
+  ARCH_REGS.forEach(sl => {
+    const arr = rload(sl);
+    rows[sl].forEach(row => {
+      const cells = row.c.slice(); if (forOnline) cells[1] = now; // undelete is a modification: newest mod wins over the server tombstone
+      const ex = arr.find(r => r.id === row.id);
+      if (!ex) { arr.push({ id: row.id, c: cells, d: 0, dirty: forOnline ? 1 : 0, sy: 0 }); added++; }
+      else if (ex.d) { ex.c = cells; ex.d = 0; if (forOnline) ex.dirty = 1; revived++; }
+      // a live existing row is a duplicate: skipped, never overwritten
+    });
+    rsave(sl);
+  });
+  archMonthSeenAdd({ month: d.month, label: d.label || archLabel(d.month), code: String(d.code), counts: d.counts || { requests: rows.requests.length, approvals: rows.approvals.length }, at: d.exportedAt || srvNow().toISOString() });
+  return { ok: true, month: d.month, label: d.label || archLabel(d.month), code: String(d.code), added, revived, total: archCount(rows) };
+}
+
+(function () {
+  const tab = $('#tab-sync'); if (!tab) return;
+  const box = document.createElement('div'); box.className = 'io-box'; box.id = 'archBox'; box.style.display = 'none';
+  tab.appendChild(box);
+
+  function isArchMonth(m) { return m && m < archCurMonth(); }
+  function archivableMonths() {
+    const set = {};
+    ARCH_REGS.forEach(sl => rload(sl).forEach(r => { if (!r.d) { const m = String(r.c[2] || '').slice(0, 7); if (isArchMonth(m)) set[m] = 1; } }));
+    return Object.keys(set).sort();
+  }
+
+  function render() {
+    const off = !!window.OFFLINE_MODE;
+    const show = off || isListAdmin();
+    box.style.display = show ? '' : 'none'; if (!show) return;
+    let h = '<h3>🗄 الأرشفة الشهرية</h3>';
+    if (off) {
+      const seen = archMonthsSeen();
+      h += '<p class="hint">استورد ملفات الأرشيف الشهرية هنا. تتراكم الأشهر على هذه النسخة وتبقى إحصائياتها متاحة.</p>' +
+        '<div class="actions"><button type="button" id="arImportBtn">📥 استيراد ملف أرشيف</button><input type="file" id="arImportFile" accept="application/json,.json" style="display:none"></div>' +
+        '<p id="arImpRes" class="hint"></p>';
+      if (seen.length) {
+        h += '<table class="mini"><thead><tr><th>الشهر</th><th>الطلبات</th><th>الموافقات</th><th>رمز التحقق</th></tr></thead><tbody>' +
+          seen.map(s => '<tr><td>' + esc(s.label) + '</td><td>' + (s.counts.requests || 0) + '</td><td>' + (s.counts.approvals || 0) + '</td><td><b>' + esc(s.code) + '</b></td></tr>').join('') + '</tbody></table>';
+        h += '<div class="filters"><label>إحصائية شهر <select id="arStatMonth">' + seen.map(s => '<option value="' + s.month + '">' + esc(s.label) + '</option>').join('') + '</select></label></div><div id="arStatOut"></div>';
+      } else h += '<p class="hint">لا توجد أشهر مؤرشفة على هذه النسخة بعد.</p>';
+      box.innerHTML = h;
+      $('#arImportBtn').addEventListener('click', () => $('#arImportFile').click());
+      $('#arImportFile').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          let d = null; try { d = JSON.parse(rd.result); } catch (err) {}
+          const r = archImportData(d, false);
+          const msg = r.ok ? 'تم استيراد أرشيف «' + r.label + '»: ' + r.total + ' سجل (' + r.added + ' جديد). رمز التحقق: ' + r.code : r.reason;
+          render();
+          $('#arImpRes').textContent = msg;
+        };
+        rd.readAsText(f);
+      });
+      const sm = $('#arStatMonth'); if (sm) sm.addEventListener('change', renderStats);
+      renderStats();
+      return;
+    }
+    // online admin
+    const months = archivableMonths(), pend = archPending(), marks = archMarks();
+    h += '<p class="hint">نقل شهر كامل من القاعدة المشتركة إلى النسخة غير المتصلة على الحاسوب: يُنتَج ملف الأرشيف أولاً، وبعد استيراده هناك يظهر رمز تحقق يُدخَل هنا قبل الحذف. الأرصدة الحالية لا تُؤرشف.</p>';
+    h += '<div class="filters"><label>الشهر <select id="arMonth">' + (months.length ? months.map(m => '<option value="' + m + '">' + esc(archLabel(m)) + '</option>').join('') : '<option value="">لا توجد أشهر سابقة فيها سجلات</option>') + '</select></label></div>' +
+      '<div class="actions"><button type="button" id="arMake" class="primary" ' + (months.length ? '' : 'disabled') + '>📦 إنتاج ملف الأرشيف</button></div><p id="arMakeRes" class="hint"></p>';
+    if (pend) {
+      h += '<div class="io-box danger" style="margin-top:8px"><p><b>بانتظار التأكيد:</b> «' + esc(pend.label) + '» — ' + pend.total + ' سجل. استورد الملف في النسخة غير المتصلة، ثم أدخل رمز التحقق الظاهر هناك واكتب العبارة.</p>' +
+        '<div class="filters"><label>رمز التحقق <input type="text" id="arCode" inputmode="numeric" autocomplete="off" placeholder="٦ خانات"></label>' +
+        '<label>اكتب: ' + esc(pend.label) + ' <input type="text" id="arPhrase" autocomplete="off"></label></div>' +
+        '<div class="actions"><button type="button" id="arGo" class="danger-btn" disabled>🗑 حذف «' + esc(pend.label) + '» من القاعدة المشتركة</button>' +
+        '<button type="button" id="arCancel">إلغاء الأرشفة (يبقى الملف صالحاً)</button></div><p id="arGoRes" class="hint"></p></div>';
+    }
+    if (marks.length) h += '<p class="hint"><b>أشهر مؤرشفة:</b></p><table class="mini"><thead><tr><th>الشهر</th><th>السجلات</th><th>تاريخ الأرشفة</th><th>بواسطة</th></tr></thead><tbody>' +
+      marks.map(x => '<tr><td>' + esc(x.label) + '</td><td>' + (x.total || 0) + '</td><td>' + esc(String(x.at || '').slice(0, 10)) + '</td><td>' + esc(x.by || '') + '</td></tr>').join('') + '</tbody></table>';
+    box.innerHTML = h;
+
+    const check = () => { const g = $('#arGo'); if (g && pend) g.disabled = !($('#arCode').value.trim() === pend.code && $('#arPhrase').value.trim() === pend.label); };
+    if (pend) { $('#arCode').addEventListener('input', check); $('#arPhrase').addEventListener('input', check); }
+
+    if ($('#arMake')) $('#arMake').addEventListener('click', async () => {
+      const m = $('#arMonth').value, out = $('#arMakeRes'); if (!m) return;
+      if (archPending()) { out.textContent = 'أكمل أو ألغِ الأرشفة الجارية أولاً.'; return; }
+      out.textContent = 'مزامنة قبل إنتاج الملف…';
+      try { await doSync(true); } catch (e) { out.textContent = 'تعذّرت المزامنة، لا أرشفة قبل نجاحها: ' + (e.message || ''); return; }
+      const rows = archRows(m), total = archCount(rows);
+      if (!total) { out.textContent = 'لا توجد سجلات في هذا الشهر.'; return; }
+      const open = archOpenReqs(rows);
+      if (open) { out.textContent = 'يوجد ' + open + ' طلب مفتوح في ' + archLabel(m) + '. أغلق الطلبات المفتوحة (موافقة أو إلغاء) ثم أعد المحاولة.'; return; }
+      const code = archCode(m, rows), counts = { requests: rows.requests.length, approvals: rows.approvals.length };
+      const data = {}; ARCH_REGS.forEach(sl => { data[PFX + 'r.' + sl] = rows[sl].map(r => ({ id: r.id, c: r.c })); });
+      const payload = { app: 'bloodNetworkArchive', v: 1, month: m, label: archLabel(m), exportedAt: srvNow().toISOString(), by: currentEnteredBy(), counts, total, code, data };
+      try { localStorage.setItem(ARCH_PENDING, JSON.stringify({ month: m, label: archLabel(m), code, total, counts, ids: { requests: rows.requests.map(r => r.id), approvals: rows.approvals.map(r => r.id) }, at: payload.exportedAt })); } catch (e) {}
+      await saveOut('blood-network-archive-' + m + '.json', JSON.stringify(payload, null, 1), 'application/json', out, 'تم حفظ ملف الأرشيف');
+      render();
+    });
+
+    if ($('#arCancel')) $('#arCancel').addEventListener('click', () => { localStorage.removeItem(ARCH_PENDING); render(); });
+
+    if ($('#arGo')) $('#arGo').addEventListener('click', async () => {
+      const pend2 = archPending(); if (!pend2) return;
+      if ($('#arCode').value.trim() !== pend2.code || $('#arPhrase').value.trim() !== pend2.label) return;
+      if (!confirm('حذف «' + pend2.label + '» (' + pend2.total + ' سجل) من القاعدة المشتركة؟ ملف الأرشيف يبقى طريق الاسترجاع.')) return;
+      $('#arGo').disabled = true; $('#arGoRes').textContent = 'جارٍ الحذف…';
+      const now = srvNow().toISOString();
+      ARCH_REGS.forEach(sl => { const ids = new Set(pend2.ids[sl] || []); rload(sl).forEach(r => { if (ids.has(r.id) && !r.d) { r.d = 1; r.dirty = 1; r.c[1] = now; } }); rsave(sl); });
+      const mk = { month: pend2.month, label: pend2.label, total: pend2.total, counts: pend2.counts, at: now, by: currentEnteredBy() };
+      archMarkAdd(mk);
+      auditLog('أرشفة شهر', pend2.label + ': ' + pend2.total + ' سجل (' + pend2.counts.requests + ' طلب، ' + pend2.counts.approvals + ' موافقة) • رمز ' + pend2.code);
+      try { await callBridgeAsync('sheetsAppendRange', 'الإعدادات!A:F', JSON.stringify([['ARCHIVE', pend2.month, pend2.label, now, currentEnteredBy(), String(pend2.total)]])); } catch (e) {}
+      localStorage.removeItem(ARCH_PENDING);
+      try { await doSync(true); $('#arGoRes').textContent = 'تمت أرشفة «' + pend2.label + '».'; } catch (e) { $('#arGoRes').textContent = 'علّمت السجلات محذوفة لكن الرفع تعثّر: ' + (e.message || '') + '. زامن مرة ثانية.'; }
+      renderAll(); render();
+    });
+  }
+
+  function renderStats() {
+    const out = $('#arStatOut'), sm = $('#arStatMonth'); if (!out || !sm) return;
+    const m = sm.value; if (!m) { out.innerHTML = ''; return; }
+    const rows = archRows(m), byB = {};
+    const bump = (blood, k, qty) => { const b = blood || '—'; byB[b] = byB[b] || { rq: 0, rqU: 0, ap: 0, apU: 0 }; byB[b][k]++; byB[b][k + 'U'] += Number(qty) || 0; };
+    rows.requests.forEach(r => { const o = toObj(REG.requests, r); bump(o.blood, 'rq', o.qty); });
+    rows.approvals.forEach(r => { const o = toObj(REG.approvals, r); bump(o.blood, 'ap', o.qty); });
+    const bs = Object.keys(byB).sort((a, b) => a.localeCompare(b, 'ar'));
+    if (!bs.length) { out.innerHTML = '<p class="hint">لا توجد سجلات محفوظة لهذا الشهر على هذه النسخة.</p>'; return; }
+    out.innerHTML = '<table class="mini"><thead><tr><th>فصيلة الدم</th><th>الطلبات</th><th>وحدات مطلوبة</th><th>الموافقات</th><th>وحدات موافق عليها</th></tr></thead><tbody>' +
+      bs.map(b => '<tr><td>' + esc(b) + '</td><td>' + byB[b].rq + '</td><td>' + byB[b].rqU + '</td><td>' + byB[b].ap + '</td><td>' + byB[b].apU + '</td></tr>').join('') + '</tbody></table>';
+  }
+
+  window.ARCH = { refresh: render };
+})();
 
 // ---------- auto-size text fields to what is written in them ----------
 (function () {
