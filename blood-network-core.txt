@@ -1071,7 +1071,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-09.0556';
+const BUILD_ID = '2026-12-09.0756';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1174,7 +1174,7 @@ function parseListsRows(rows) {
   const out = emptyLists();
   for (let r = 1; r < rows.length; r++) for (const [i, key] of Object.entries(cols)) {
     const v = String((rows[r] || [])[i] ?? '').trim();
-    if (v && !out[key].includes(v)) out[key].push(v);
+    if (v && v !== LIST_TITLES[key] && !out[key].includes(v)) out[key].push(v);
   }
   return out;
 }
@@ -1186,7 +1186,9 @@ function listsRowsForSheet(merged) {
   for (let i = 0; i < max; i++) rows.push(lists.map(l => l[i] || ''));
   return rows;
 }
-async function syncLists() {
+let listsSyncQ = Promise.resolve();
+function syncLists() { const p = listsSyncQ.then(syncListsInner, syncListsInner); listsSyncQ = p.catch(() => {}); return p; }
+async function syncListsInner() {
   if (!syncSignedIn()) return { ok: false, reason: 'signed_out' };
   let res;
   try { res = await sheetsGetLists(); } catch (e) { return { ok: false, reason: 'error' }; }
@@ -1234,7 +1236,8 @@ function renderChoiceControls() {
 function renderListsUI() {
   const box = $('#listsBox'); if (!box) return;
   const note = $('#listsSyncNote');
-  box.innerHTML = Object.keys(DEFAULT_LISTS).filter(k => k !== 'bloodBankName').map(key => {
+  // offline copy: no server tree, so the bank list is edited here on the device
+  box.innerHTML = Object.keys(DEFAULT_LISTS).filter(k => k !== 'bloodBankName' || window.OFFLINE_MODE).map(key => {
     const extra = key === 'bloodBankName' ? bankChoices().filter(b => !getList(key).includes(b)) : [];
     const chips = extra.map(v => '<span class="list-chip">' + esc(v) + ' <span class="list-default" title="مصرف مسجّل">•</span></span>').join('') + getList(key).map(v => {
       const removable = !DEFAULT_LISTS[key].includes(v);
@@ -1614,7 +1617,7 @@ const PERM_KEYS = ['stock', 'reqcreate', 'reqrespond', 'lists', 'delete', 'impor
 const PERM_DEFAULT = { entry: ['stock', 'reqcreate', 'reqrespond', 'lists', 'import', 'export'], viewer: ['export'] };
 function can(p) {
   try {
-    if (window.OFFLINE_MODE) return p === 'import' || p === 'export' || p === 'stock' || p === 'reqcreate';
+    if (window.OFFLINE_MODE) return p === 'import' || p === 'export' || p === 'stock' || p === 'reqcreate' || p === 'lists';
     const a = getAuth(); if (a.status !== 'signed_in') return true;
     if (a.role === 'admin') return true;
     if (a.perms == null) return (PERM_DEFAULT[a.role] || []).includes(p);
@@ -1633,7 +1636,7 @@ function applyPerms() {
   try { renderAppName(); } catch (e) {}
   try {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
-    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') };
+    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') && !window.OFFLINE_MODE };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
     const act = document.querySelector('.tab.active');
     if (act && act.style.display === 'none') switchTab('display');
@@ -2284,6 +2287,7 @@ function switchTab(name) {
   if (['display', 'entry', 'requests'].includes(name)) { renderAll(); if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }
   if (name === 'io') { ioFill(); if (window.OFFIO && window.OFFIO.refresh) window.OFFIO.refresh(); }
   if (name === 'sync') { refreshSyncUI(); if (window.PG && window.PG.refresh) window.PG.refresh(); if (window.ARCH && window.ARCH.refresh) window.ARCH.refresh(); }
+  try { localStorage.setItem(PFX + 'lastTab.v1', name); } catch (e) {}
   window.scrollTo(0, 0);
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -2629,6 +2633,7 @@ renderAll();
 refreshSyncUI();
 renderInstitution();
 applyAccountInstitution();
+try { const lt = localStorage.getItem(PFX + 'lastTab.v1'); if (lt && [...$$('.tab')].some(b => b.dataset.tab === lt) && document.getElementById('tab-' + lt)) switchTab(lt); } catch (e) {}
 ensureInstitutionSetup();
 setInterval(() => { try { const dlg = $('#institutionDialog'); if (syncSignedIn() && !institutionComplete() && dlg && !dlg.open) { applyAccountInstitution(); if (!institutionComplete()) openInstitutionDialog(true); } } catch (e) {} }, 2500);
 setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true).catch(() => {}); }, 800);
@@ -2950,7 +2955,7 @@ function liveSync() {
 async function followRelease(b) {
   try { if (!b || b === BUILD_ID || (syncSignedIn() && can('release')) || !window.PAGE_LOADER) return;
     const t = await fetchLatestPage(true); if (buildOf(t) !== b) return;
-    await pageCachePut(t); toast('تحديث جديد، جارٍ إعادة التشغيل…'); setTimeout(() => location.reload(), 600);
+    await pageCachePut(t); if (window.__relToast !== b) { window.__relToast = b; toast('تحديث جديد جاهز — حدّث الصفحة بنفسك عندما تنهي الإدخال، تبويبك محفوظ'); }
   } catch (e) {}
 }
 function onSignal(key, val) {
@@ -3167,14 +3172,16 @@ function offPendingRows() {
       const pend = offPendingRows(), dev = offDev(), by = localStorage.getItem(PFX + 'offBy.v1') || '';
       const per = {}; pend.forEach(x => { per[x.slug] = (per[x.slug] || 0) + 1; });
       box.innerHTML = '<h3>📤 تصدير إدخالات هذه النسخة</h3>' +
-        '<p class="hint">يُنتج ملفاً يحتوي فقط السجلات التي أُدخلت على هذه النسخة ولم تُصدَّر بعد. استورده في التطبيق المتصل من تبويب استيراد وتصدير (المدير). الجهاز: <b>' + esc(dev) + '</b>' + (by ? ' • المُدخل: <b>' + esc(by) + '</b>' : '') + '</p>' +
+        '<p class="hint">يُنتج ملفاً يحتوي فقط السجلات التي أُدخلت على هذه النسخة ولم تُصدَّر بعد، ومعها قيم القوائم المضافة على هذا الجهاز (مثل أسماء المصارف). استورده في التطبيق المتصل من تبويب استيراد وتصدير (المدير). الجهاز: <b>' + esc(dev) + '</b>' + (by ? ' • المُدخل: <b>' + esc(by) + '</b>' : '') + '</p>' +
         '<p>' + (pend.length ? 'جاهز للتصدير: <b>' + pend.length + '</b> سجل (' + OFF_REGS.filter(s => per[s]).map(s => REG[s].title + ': ' + per[s]).join('، ') + ')' : 'لا توجد إدخالات جديدة بانتظار التصدير.') + '</p>' +
         '<div class="actions"><button type="button" id="offExp" class="primary" ' + (pend.length ? '' : 'disabled') + '>📤 تصدير الإدخالات الجديدة</button></div><p id="offExpRes" class="hint"></p>';
       const b = $('#offExp'); if (b) b.addEventListener('click', async () => {
         const rows = offPendingRows(); if (!rows.length) return;
         const data = {}; OFF_REGS.forEach(s => { const l = rows.filter(x => x.slug === s).map(x => ({ id: x.row.id, c: x.row.c })); if (l.length) data[s] = l; });
         const counts = {}; OFF_REGS.forEach(s => { if (data[s]) counts[s] = data[s].length; });
-        const payload = { app: 'bloodNetworkOfflineExport', v: 1, device: offDev(), by: localStorage.getItem(PFX + 'offBy.v1') || '', exportedAt: srvNow().toISOString(), counts, data };
+        // list values added on this device (banks included) travel with the file; the online import adds only the missing ones
+        const lists = {}; let nLists = 0; try { const c = loadCustomLists(); Object.keys(DEFAULT_LISTS).forEach(k => { if ((c[k] || []).length) { lists[k] = c[k].slice(); nLists += c[k].length; } }); } catch (e) {}
+        const payload = { app: 'bloodNetworkOfflineExport', v: 1, device: offDev(), by: localStorage.getItem(PFX + 'offBy.v1') || '', exportedAt: srvNow().toISOString(), counts, data, lists };
         await saveOut('blood-network-offline-export-' + fileStamp() + '.json', JSON.stringify(payload, null, 1), 'application/json', $('#offExpRes'), 'تم حفظ ملف الإدخالات');
         offMarkExported(rows.map(x => x.row.id));
         render();
@@ -3203,16 +3210,25 @@ function offPendingRows() {
     });
     const nNew = OFF_REGS.reduce((a, s) => a + (plan.new[s] || []).length, 0);
     const nSkip = OFF_REGS.reduce((a, s) => a + (plan.skipped[s] || 0), 0);
+    // lists: only values missing here are added; existing ones are skipped, nothing is ever removed
+    const lNew = [], lSkip = [];
+    Object.keys((d && d.lists) || {}).forEach(k => {
+      if (!DEFAULT_LISTS[k] || !Array.isArray(d.lists[k])) return;
+      const have = getList(k);
+      d.lists[k].forEach(v => { v = String(v || '').trim(); if (!v) return; (have.includes(v) || lNew.some(x => x.k === k && x.v === v) ? lSkip : lNew).push({ k, v }); });
+    });
     const lines = OFF_REGS.map(s => ((plan.new[s] || []).length || plan.skipped[s] || plan.conflicts.some(c => c.slug === s)) ? REG[s].title + ': جديد <b>' + (plan.new[s] || []).length + '</b> • موجود مسبقاً (يُتخطى) <b>' + (plan.skipped[s] || 0) + '</b> • تعارض <b>' + plan.conflicts.filter(c => c.slug === s).length + '</b>' : null).filter(Boolean);
     prev.innerHTML = '<div class="io-box" style="border-color:#b91c1c"><p><b>معاينة الاستيراد</b> — الجهاز: ' + esc(d.device || '—') + ' • المُدخل: ' + esc(d.by || '—') + ' • ' + esc(String(d.exportedAt || '').slice(0, 16).replace('T', ' ')) + '</p>' +
       '<p>' + (lines.join('<br>') || 'لا توجد سجلات صالحة في الملف.') + '</p>' +
+      ((lNew.length || lSkip.length) ? '<p>القوائم: قيم جديدة تُضاف <b>' + lNew.length + '</b> • موجودة مسبقاً (تُتخطى) <b>' + lSkip.length + '</b>' + (lNew.length ? '<br><span class="hint">' + lNew.slice(0, 12).map(x => esc(x.v)).join('، ') + (lNew.length > 12 ? ' …' : '') + '</span>' : '') + '</p>' : '') +
       (plan.conflicts.length ? '<p class="hint">تعارضات (لن تُستورد، السجل الموجود يبقى):<br>' + plan.conflicts.slice(0, 8).map(c => esc(c.id + ' • ' + c.bank + ' • ' + REG[c.slug].title)).join('<br>') + (plan.conflicts.length > 8 ? '<br>…' : '') + '</p>' : '') +
-      '<div class="actions"><button type="button" id="offImpGo" class="primary" ' + (nNew ? '' : 'disabled') + '>✅ استيراد ' + nNew + ' سجل جديد</button></div><p id="offImpRes" class="hint"></p></div>';
+      '<div class="actions"><button type="button" id="offImpGo" class="primary" ' + ((nNew || lNew.length) ? '' : 'disabled') + '>✅ استيراد ' + (nNew ? nNew + ' سجل جديد' : '') + (nNew && lNew.length ? ' + ' : '') + (lNew.length ? lNew.length + ' قيمة قائمة' : '') + '</button></div><p id="offImpRes" class="hint"></p></div>';
     const go = $('#offImpGo'); if (go) go.addEventListener('click', () => {
       let n = 0;
+      if (lNew.length) { const c = loadCustomLists(); lNew.forEach(x => { (c[x.k] = c[x.k] || []).push(x.v); }); saveCustomLists(c); try { renderChoiceControls(); renderListsUI(); } catch (e) {} }
       OFF_REGS.forEach(slug => (plan.new[slug] || []).forEach(row => { rload(slug).push({ id: row.id, c: row.c.slice(), d: 0, dirty: 1, sy: 0 }); n++; rsave(slug); }));
-      auditLog('استيراد إدخالات دون اتصال', (d.device || '—') + ' • ' + (d.by || '—') + ': ' + n + ' جديد، تخطّى ' + nSkip + ' موجود، ' + plan.conflicts.length + ' تعارض');
-      $('#offImpRes').textContent = 'تم استيراد ' + n + ' سجل جديد' + (nSkip ? ' • تخطّى ' + nSkip + ' موجود مسبقاً' : '') + (plan.conflicts.length ? ' • ' + plan.conflicts.length + ' تعارض لم يُستورد' : '') + '. اضغط «مزامنة» لرفعها.';
+      auditLog('استيراد إدخالات دون اتصال', (d.device || '—') + ' • ' + (d.by || '—') + ': ' + n + ' جديد، تخطّى ' + nSkip + ' موجود، ' + plan.conflicts.length + ' تعارض' + (lNew.length ? '، قوائم: أُضيف ' + lNew.length + ' وتُخطّي ' + lSkip.length : ''));
+      $('#offImpRes').textContent = 'تم استيراد ' + n + ' سجل جديد' + (nSkip ? ' • تخطّى ' + nSkip + ' موجود مسبقاً' : '') + (plan.conflicts.length ? ' • ' + plan.conflicts.length + ' تعارض لم يُستورد' : '') + (lNew.length ? ' • أُضيفت ' + lNew.length + ' قيمة للقوائم' : '') + '. اضغط «مزامنة» لرفعها.';
       go.disabled = true;
       renderAll();
     });
