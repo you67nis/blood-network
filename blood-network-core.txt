@@ -456,7 +456,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
       <div class="actions">
         <button id="btnBackupXlsx" class="primary">📦 نسخة احتياطية (إكسل)</button>
         <button id="btnBackupJson">🗂️ نسخة بيانات الجهاز (JSON)</button>
-        <button id="btnRestoreJson">📥 استيراد ملف تحديث (JSON)</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+        <button id="btnRestoreJson">📥 استيراد ملف JSON (تحديث كامل / أرشيف / إدخالات دون اتصال)</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
       </div>
       <div id="backupResult" class="hint"></div>
     </div>
@@ -1071,7 +1071,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-09.0144';
+const BUILD_ID = '2026-12-09.0556';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1534,9 +1534,10 @@ document.addEventListener('keydown', e => {
 
 
 // ---------- who / where ----------
-function currentEnteredBy() { try { const a = getAuth(); return (a.name || a.email || '').trim(); } catch (e) { return ''; } }
-// the bank belongs to the ACCOUNT (set by the admin); the institution dialog is not used to pick it
-function curBank() { try { const a = getAuth(); if (a.status === 'signed_in' && a.role === 'admin') return localStorage.getItem(PFX + 'adminBank') || ''; if (a.status === 'signed_in' && a.inst && a.inst.b) return a.inst.b; return loadInstitution().bloodBank || ''; } catch (e) { return ''; } }
+function currentEnteredBy() { try { if (window.OFFLINE_MODE) return (localStorage.getItem(PFX + 'offBy.v1') || '').trim(); const a = getAuth(); return (a.name || a.email || '').trim(); } catch (e) { return ''; } }
+function offDev() { let d = localStorage.getItem(PFX + 'offDevice.v1'); if (!d) { d = 'pc' + hashId(String(Date.now()) + Math.random()).slice(0, 6); try { localStorage.setItem(PFX + 'offDevice.v1', d); } catch (e) {} } return d; }
+// the bank belongs to the ACCOUNT (set by the admin); the institution dialog is not used to pick it. Offline copy: chosen on the entry screen, kept in offBank.
+function curBank() { try { if (window.OFFLINE_MODE) return localStorage.getItem(PFX + 'offBank.v1') || ''; const a = getAuth(); if (a.status === 'signed_in' && a.role === 'admin') return localStorage.getItem(PFX + 'adminBank') || ''; if (a.status === 'signed_in' && a.inst && a.inst.b) return a.inst.b; return loadInstitution().bloodBank || ''; } catch (e) { return ''; } }
 function curDirectorate() { return 'شبكة الدم'; }
 function bankMatch(o) { const b = curBank(); return !b || o.bank === b; }
 function allBanks() {
@@ -1586,7 +1587,7 @@ function scheduleAutoSync() {
   autoSyncTimer = setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }, 1500);
 }
 function addRec(slug, vals, id) {
-  const def = REG[slug], now = srvNow().toISOString(), bank = curBank(); id = id || (def.idFn ? def.idFn(vals, bank) : uid());
+  const def = REG[slug], now = srvNow().toISOString(), bank = curBank(); id = id || (def.idFn ? def.idFn(vals, bank) : (window.OFFLINE_MODE ? 'of-' + offDev() + '-' : '') + uid());
   const by = currentEnteredBy();
   const cells = [id, now, now, by, bank].concat(def.fields.map(f => String(vals[f.k] == null ? '' : vals[f.k])));
   const arr = rload(slug), ex = arr.find(r => r.id === id);
@@ -1613,7 +1614,7 @@ const PERM_KEYS = ['stock', 'reqcreate', 'reqrespond', 'lists', 'delete', 'impor
 const PERM_DEFAULT = { entry: ['stock', 'reqcreate', 'reqrespond', 'lists', 'import', 'export'], viewer: ['export'] };
 function can(p) {
   try {
-    if (window.OFFLINE_MODE) return p === 'import' || p === 'export';
+    if (window.OFFLINE_MODE) return p === 'import' || p === 'export' || p === 'stock' || p === 'reqcreate';
     const a = getAuth(); if (a.status !== 'signed_in') return true;
     if (a.role === 'admin') return true;
     if (a.perms == null) return (PERM_DEFAULT[a.role] || []).includes(p);
@@ -2185,6 +2186,7 @@ function buildEntryTab() {
     '<p class="hint">اضغط أي خانة في الجدول لاختيار الفصيلة والمنتج. «إضافة» و«تقليل» يغيّران الرصيد بالعدد، و«تعديل» يضع الرصيد على الرقم مباشرة.</p></div>' +
     '<div class="actions stock-write"><button type="button" id="enConfirm" class="primary big">✅ تأكيد تحديث اليوم</button></div><div id="enGrid"></div>';
   $('#enAdd').addEventListener('click', () => doStock('add')); $('#enSub').addEventListener('click', () => doStock('sub')); $('#enSet').addEventListener('click', () => doStock('set'));
+  if (window.OFFLINE_MODE) { const ec = $('#enConfirm'); if (ec && ec.parentElement) ec.parentElement.style.display = 'none'; }
   $('#enConfirm').addEventListener('click', () => { if (!curBank()) { toast('حسابك غير مربوط بمصرف'); return; } if (!can('stock')) { toast('ما عندك صلاحية'); return; } addRec('stock', { blood: MARK, product: MARK, qty: 0, low: '' }); auditLog('تأكيد تحديث اليوم', curBank()); toast('تم تأكيد التحديث'); renderAll(); });
   $('#enGrid').addEventListener('click', e => { const td = e.target.closest('td[data-b]'); if (!td) return; $('#enBlood').value = td.dataset.b; $('#enProd').value = td.dataset.p; $('#enAmt').focus(); });
 }
@@ -2196,6 +2198,7 @@ function doStock(kind) {
   if (amt === '' || !(Number(amt) >= 0) || Number(amt) !== Math.floor(Number(amt)) || Number(amt) > 100000) { toast('اكتب عدداً صحيحاً'); return; }
   if (kind !== 'set' && Number(amt) === 0) { toast('اكتب عدداً أكبر من صفر'); return; }
   const cur = ((stockByBank()[bank] || { cells: {} }).cells[blood] || {})[product], old = cur ? cur.qty : 0;
+  if (window.OFFLINE_MODE) { const rid = REG.stock.idFn({ blood, product }, bank), ex = rload('stock').find(r => r.id === rid && !r.d); if (ex && ex.sy !== 0) { toast('هذا الصف جاء من القاعدة المشتركة، تعديله يتم من التطبيق المتصل'); return; } }
   let nq = kind === 'add' ? old + Number(amt) : kind === 'sub' ? old - Number(amt) : Number(amt);
   if (nq < 0) { toast('التقليل أكبر من الرصيد الحالي (' + old + ')'); return; }
   if (lowIn !== '' && !(Number(lowIn) >= 0)) { toast('حد النفاذ غير صحيح'); return; }
@@ -2206,6 +2209,17 @@ function doStock(kind) {
 function renderEntry() {
   const head = $('#enHead'); if (!head) return;
   const bank = curBank(), adm = isListAdmin();
+  if (window.OFFLINE_MODE) {
+    const offH = '<div class="io-box"><h3>📴 إدخال دون اتصال</h3>' +
+      '<div class="filters"><label>المصرف <input id="enOffBank" data-pick="bank" readonly inputmode="none" value="' + esc(bank) + '" placeholder="اضغط لاختيار مصرف"></label>' +
+      '<label>اسم المُدخل <input id="enOffBy" type="text" autocomplete="off" value="' + esc(localStorage.getItem(PFX + 'offBy.v1') || '') + '" placeholder="اسمك أو اسم الجهاز"></label></div>' +
+      '<p class="hint">الإدخال هنا للسجلات الجديدة فقط. الصفوف القادمة من القاعدة المشتركة للعرض ولا تُعدَّل هنا. صدّر إدخالاتك من تبويب استيراد وتصدير ثم استوردها في التطبيق المتصل.</p></div>';
+    head.innerHTML = offH + (bank ? '<div class="bk-title"><h3>🏥 ' + esc(bank) + '</h3></div>' : '<div class="io-box warn"><b>اختر المصرف أولاً.</b></div>');
+    $('#enGrid').innerHTML = bank ? stockTable(bank, (stockByBank()[bank] || { cells: {} }).cells, { pick: 1 }) : '';
+    const ob = $('#enOffBank'); if (ob) ob.addEventListener('change', () => { localStorage.setItem(PFX + 'offBank.v1', ob.value.trim()); renderAll(); });
+    const oy = $('#enOffBy'); if (oy) oy.addEventListener('change', () => { localStorage.setItem(PFX + 'offBy.v1', oy.value.trim()); });
+    return;
+  }
   const pickH = adm ? '<div class="io-box"><label>👑 المدير: اختر المصرف لتعديل رصيده <input id="enAdminBank" data-pick="bank" readonly inputmode="none" value="' + esc(bank) + '" placeholder="اضغط لاختيار مصرف"></label></div>' : '';
   if (!bank) { head.innerHTML = pickH + (adm ? '' : '<div class="io-box warn"><b>حسابك غير مربوط بمصرف.</b> اطلب من المدير تحديد مصرفك.</div>'); $('#enGrid').innerHTML = ''; bindAdminBank(); return; }
   const sb = stockByBank()[bank] || { cells: {}, last: '' }, f = freshness(sb.last);
@@ -2235,7 +2249,7 @@ function buildRequestsTab() {
   $('#rqList').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const v = requestsView().find(x => x.r.id === b.dataset.id); if (!v) return;
-    if (b.dataset.act === 'cancel') { if (!confirm('إلغاء هذا الطلب؟')) return; updRec('requests', v.r.id, { status: 'ملغي' }); auditLog('إلغاء طلب', v.r.bank + ' • ' + v.r.qty + ' ' + v.r.product + ' ' + v.r.blood); toast('تم إلغاء الطلب'); renderAll(); return; }
+    if (b.dataset.act === 'cancel') { if (window.OFFLINE_MODE) { const rr = rload('requests').find(x => x.id === v.r.id); if (!rr || rr.sy !== 0) { toast('إلغاء الطلبات يتم من التطبيق المتصل'); return; } } if (!confirm('إلغاء هذا الطلب؟')) return; updRec('requests', v.r.id, { status: 'ملغي' }); auditLog('إلغاء طلب', v.r.bank + ' • ' + v.r.qty + ' ' + v.r.product + ' ' + v.r.blood); toast('تم إلغاء الطلب'); renderAll(); return; }
     if (b.dataset.act === 'approve') {
       if (!can('reqrespond')) { toast('ما عندك صلاحية الرد على الطلبات'); return; }
       if (!curBank() || v.r.bank === curBank()) { toast('لا يمكن الموافقة على طلب مصرفك'); return; }
@@ -2268,7 +2282,7 @@ function switchTab(name) {
   $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
   document.body.classList.toggle('on-display', name === 'display');
   if (['display', 'entry', 'requests'].includes(name)) { renderAll(); if (syncSignedIn() && navigator.onLine !== false) doSync(true, true).catch(() => {}); }
-  if (name === 'io') ioFill();
+  if (name === 'io') { ioFill(); if (window.OFFIO && window.OFFIO.refresh) window.OFFIO.refresh(); }
   if (name === 'sync') { refreshSyncUI(); if (window.PG && window.PG.refresh) window.PG.refresh(); if (window.ARCH && window.ARCH.refresh) window.ARCH.refresh(); }
   window.scrollTo(0, 0);
 }
@@ -2452,10 +2466,17 @@ $('#ioReg').addEventListener('change', () => { pendingImport = null; $('#importP
 $('#doImport').addEventListener('click', () => {
   if (!can('import')) { toast('ما عندك صلاحية الاستيراد'); return; }
   if (!pendingImport) return;
-  const { slug, good } = pendingImport;
-  good.forEach(v => { REG[slug].fields.forEach(fd => { if (fd.t === 'list' && ['product', 'blood'].includes(fd.list)) learnValue(fd.list, v[fd.k]); }); addRec(slug, v); });
-  auditLog('استيراد', REG[slug].title + ': ' + good.length);
-  $('#importResult').textContent = 'تم استيراد ' + good.length + ' سجل إلى ' + REG[slug].title + '. اضغط «مزامنة» لرفعها.';
+  const { slug, good } = pendingImport, def = REG[slug], bank = curBank();
+  let added = 0, skipped = 0;
+  good.forEach(v => {
+    let dup = false;
+    if (def.idFn) { const id = def.idFn(v, bank); dup = !!rload(slug).find(r => r.id === id && !r.d); }
+    else { const fp = bank + '|' + def.fields.map(f => String(v[f.k] == null ? '' : v[f.k])).join('|'); dup = rload(slug).some(r => !r.d && (String(r.c[4] || '') + '|' + def.fields.map((f, i) => String(r.c[5 + i] == null ? '' : r.c[5 + i])).join('|')) === fp); }
+    if (dup) { skipped++; return; }
+    def.fields.forEach(fd => { if (fd.t === 'list' && ['product', 'blood'].includes(fd.list)) learnValue(fd.list, v[fd.k]); }); addRec(slug, v); added++;
+  });
+  auditLog('استيراد', REG[slug].title + ': ' + added + (skipped ? ' • تخطّى ' + skipped + ' موجود مسبقاً' : ''));
+  $('#importResult').textContent = 'تم استيراد ' + added + ' سجل إلى ' + REG[slug].title + (skipped ? ' • تخطّى ' + skipped + ' موجود مسبقاً (لا تكرار)' : '') + '. اضغط «مزامنة» لرفعها.';
   pendingImport = null; $('#doImport').disabled = true; $('#importFile').value = ''; $('#importPreview').textContent = '';
   renderAll();
 });
@@ -2484,6 +2505,11 @@ $('#restoreFile').addEventListener('change', e => {
   rd.onload = () => {
     try {
       const d = JSON.parse(rd.result);
+      if (d && d.app === 'bloodNetworkOfflineExport') {
+        if (window.OFFLINE_MODE) { toast('ملف إدخالات دون اتصال يُستورد في التطبيق المتصل، ليس هنا'); return; }
+        if (!isListAdmin()) { toast('استيراد إدخالات النسخة غير المتصلة للمدير فقط'); return; }
+        offImportPreview(d); return;
+      }
       if (d && d.app === 'bloodNetworkArchive') {
         if (!confirm('استرجاع أرشيف «' + (d.label || d.month || '') + '» إلى هذه النسخة؟ تُدمج السجلات ولا تُستبدل.')) return;
         const ar = archImportData(d, true);
@@ -2491,9 +2517,14 @@ $('#restoreFile').addEventListener('change', e => {
         toast('تم استرجاع ' + ar.total + ' سجل من الأرشيف، تُعاد التهيئة'); setTimeout(() => location.reload(), 900); return;
       }
       if (!d || d.app !== 'bloodNetwork' || !d.data || typeof d.data !== 'object') { toast('الملف ليس نسخة بيانات شبكة الدم'); return; }
-      if (!confirm('استبدال كل بيانات هذه النسخة بمحتوى الملف؟')) return;
+      let keep = [];
+      if (window.OFFLINE_MODE) {
+        keep = offPendingRows();
+        if (!confirm((keep.length ? '⚠️ يوجد ' + keep.length + ' إدخال دون اتصال لم يُصدَّر بعد — سيُحتفظ به ويُدمج مع الملف.\n\n' : '') + 'استبدال كامل: استبدال كل بيانات هذه النسخة بمحتوى الملف؟')) return;
+      } else if (!confirm('استبدال كامل: استبدال كل بيانات هذه النسخة بمحتوى الملف؟')) return;
       Object.keys(d.data).forEach(k => { if (k.indexOf(PFX) === 0 && !/session/i.test(k)) localStorage.setItem(k, String(d.data[k])); });
-      toast('تم استيراد البيانات، تُعاد التهيئة'); setTimeout(() => location.reload(), 900);
+      if (keep.length) { Object.keys(RC).forEach(k => delete RC[k]); keep.forEach(x => { const arr = rload(x.slug); if (!arr.find(r => r.id === x.row.id)) { arr.push(x.row); rsave(x.slug); } }); }
+      toast('تم استيراد البيانات' + (keep.length ? ' مع الحفاظ على ' + keep.length + ' إدخال دون اتصال' : '') + '، تُعاد التهيئة'); setTimeout(() => location.reload(), 900);
     } catch (err) { toast('تعذّر قراءة الملف: ' + (err.message || '')); }
   };
   rd.readAsText(f);
@@ -3109,6 +3140,85 @@ function archImportData(d, forOnline) {
   }
 
   window.ARCH = { refresh: render };
+})();
+
+
+// ---------- offline entry: export from the offline copy, admin-only import online (add-only, strict dedupe) ----------
+const OFF_EXP_KEY = PFX + 'offExported.v1';
+const OFF_REGS = ['stock', 'requests'];
+function offExportedSet() { try { return new Set(JSON.parse(localStorage.getItem(OFF_EXP_KEY)) || []); } catch (e) { return new Set(); } }
+function offMarkExported(ids) { const s = offExportedSet(); ids.forEach(i => s.add(i)); try { localStorage.setItem(OFF_EXP_KEY, JSON.stringify(Array.from(s))); } catch (e) {} }
+// rows created on this offline copy, not deleted, not yet exported
+function offPendingRows() {
+  const exp = offExportedSet(), out = [];
+  OFF_REGS.forEach(slug => rload(slug).forEach(r => { if (!r.d && r.sy === 0 && r.dirty && !exp.has(r.id)) out.push({ slug, row: { id: r.id, c: r.c.slice(), d: r.d, dirty: r.dirty, sy: r.sy } }); }));
+  return out;
+}
+
+(function () {
+  const tab = $('#tab-io'); if (!tab) return;
+  const box = document.createElement('div'); box.className = 'io-box'; box.id = 'offioBox'; box.style.display = 'none';
+  tab.appendChild(box);
+
+  function render() {
+    const off = !!window.OFFLINE_MODE;
+    box.style.display = (off || isListAdmin()) ? '' : 'none';
+    if (off) {
+      const pend = offPendingRows(), dev = offDev(), by = localStorage.getItem(PFX + 'offBy.v1') || '';
+      const per = {}; pend.forEach(x => { per[x.slug] = (per[x.slug] || 0) + 1; });
+      box.innerHTML = '<h3>📤 تصدير إدخالات هذه النسخة</h3>' +
+        '<p class="hint">يُنتج ملفاً يحتوي فقط السجلات التي أُدخلت على هذه النسخة ولم تُصدَّر بعد. استورده في التطبيق المتصل من تبويب استيراد وتصدير (المدير). الجهاز: <b>' + esc(dev) + '</b>' + (by ? ' • المُدخل: <b>' + esc(by) + '</b>' : '') + '</p>' +
+        '<p>' + (pend.length ? 'جاهز للتصدير: <b>' + pend.length + '</b> سجل (' + OFF_REGS.filter(s => per[s]).map(s => REG[s].title + ': ' + per[s]).join('، ') + ')' : 'لا توجد إدخالات جديدة بانتظار التصدير.') + '</p>' +
+        '<div class="actions"><button type="button" id="offExp" class="primary" ' + (pend.length ? '' : 'disabled') + '>📤 تصدير الإدخالات الجديدة</button></div><p id="offExpRes" class="hint"></p>';
+      const b = $('#offExp'); if (b) b.addEventListener('click', async () => {
+        const rows = offPendingRows(); if (!rows.length) return;
+        const data = {}; OFF_REGS.forEach(s => { const l = rows.filter(x => x.slug === s).map(x => ({ id: x.row.id, c: x.row.c })); if (l.length) data[s] = l; });
+        const counts = {}; OFF_REGS.forEach(s => { if (data[s]) counts[s] = data[s].length; });
+        const payload = { app: 'bloodNetworkOfflineExport', v: 1, device: offDev(), by: localStorage.getItem(PFX + 'offBy.v1') || '', exportedAt: srvNow().toISOString(), counts, data };
+        await saveOut('blood-network-offline-export-' + fileStamp() + '.json', JSON.stringify(payload, null, 1), 'application/json', $('#offExpRes'), 'تم حفظ ملف الإدخالات');
+        offMarkExported(rows.map(x => x.row.id));
+        render();
+      });
+      return;
+    }
+    // online admin: import box (the actual file reading goes through the shared restore input above; this box explains + shows last result)
+    box.innerHTML = '<h3>📥 استيراد إدخالات نسخة دون اتصال (المدير)</h3>' +
+      '<p class="hint">اختر ملف blood-network-offline-export-*.json من زر «استيراد ملف تحديث» بالأعلى. تظهر معاينة (جديد / موجود مسبقاً يُتخطى / تعارض) قبل أي إدخال، والموجود لا يتكرر أبداً.</p>' +
+      '<div id="offImpPrev"></div>';
+  }
+
+  // preview + confirm for an offline-export file (called from the restore handler)
+  window.offImportPreview = function (d) {
+    switchTab('io'); // triggers render(), which creates #offImpPrev
+    const prev = $('#offImpPrev'); if (!prev) return;
+    const plan = { new: {}, skipped: {}, conflicts: [] };
+    OFF_REGS.forEach(slug => {
+      (d.data && d.data[slug] || []).forEach(row => {
+        if (!row || !row.id || !row.c) return;
+        const ex = rload(slug).find(r => r.id === row.id);
+        if (!ex) { (plan.new[slug] = plan.new[slug] || []).push(row); }
+        else if (JSON.stringify(ex.c) === JSON.stringify(row.c) && !ex.d) { plan.skipped[slug] = (plan.skipped[slug] || 0) + 1; }
+        else plan.conflicts.push({ slug, id: row.id, bank: row.c[4] || '', local: ex, incoming: row });
+      });
+    });
+    const nNew = OFF_REGS.reduce((a, s) => a + (plan.new[s] || []).length, 0);
+    const nSkip = OFF_REGS.reduce((a, s) => a + (plan.skipped[s] || 0), 0);
+    const lines = OFF_REGS.map(s => ((plan.new[s] || []).length || plan.skipped[s] || plan.conflicts.some(c => c.slug === s)) ? REG[s].title + ': جديد <b>' + (plan.new[s] || []).length + '</b> • موجود مسبقاً (يُتخطى) <b>' + (plan.skipped[s] || 0) + '</b> • تعارض <b>' + plan.conflicts.filter(c => c.slug === s).length + '</b>' : null).filter(Boolean);
+    prev.innerHTML = '<div class="io-box" style="border-color:#b91c1c"><p><b>معاينة الاستيراد</b> — الجهاز: ' + esc(d.device || '—') + ' • المُدخل: ' + esc(d.by || '—') + ' • ' + esc(String(d.exportedAt || '').slice(0, 16).replace('T', ' ')) + '</p>' +
+      '<p>' + (lines.join('<br>') || 'لا توجد سجلات صالحة في الملف.') + '</p>' +
+      (plan.conflicts.length ? '<p class="hint">تعارضات (لن تُستورد، السجل الموجود يبقى):<br>' + plan.conflicts.slice(0, 8).map(c => esc(c.id + ' • ' + c.bank + ' • ' + REG[c.slug].title)).join('<br>') + (plan.conflicts.length > 8 ? '<br>…' : '') + '</p>' : '') +
+      '<div class="actions"><button type="button" id="offImpGo" class="primary" ' + (nNew ? '' : 'disabled') + '>✅ استيراد ' + nNew + ' سجل جديد</button></div><p id="offImpRes" class="hint"></p></div>';
+    const go = $('#offImpGo'); if (go) go.addEventListener('click', () => {
+      let n = 0;
+      OFF_REGS.forEach(slug => (plan.new[slug] || []).forEach(row => { rload(slug).push({ id: row.id, c: row.c.slice(), d: 0, dirty: 1, sy: 0 }); n++; rsave(slug); }));
+      auditLog('استيراد إدخالات دون اتصال', (d.device || '—') + ' • ' + (d.by || '—') + ': ' + n + ' جديد، تخطّى ' + nSkip + ' موجود، ' + plan.conflicts.length + ' تعارض');
+      $('#offImpRes').textContent = 'تم استيراد ' + n + ' سجل جديد' + (nSkip ? ' • تخطّى ' + nSkip + ' موجود مسبقاً' : '') + (plan.conflicts.length ? ' • ' + plan.conflicts.length + ' تعارض لم يُستورد' : '') + '. اضغط «مزامنة» لرفعها.';
+      go.disabled = true;
+      renderAll();
+    });
+  };
+
+  window.OFFIO = { refresh: render };
 })();
 
 // ---------- auto-size text fields to what is written in them ----------
