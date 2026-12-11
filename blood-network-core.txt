@@ -306,6 +306,18 @@ body.on-display.menu-open .dsp-menubtn{display:none}
 body.on-display main{padding:4px 6px 6px;max-width:none}
 body.on-display #dispBox{margin-top:38px}
 #dispBox{overflow:auto;-webkit-overflow-scrolling:touch}
+#dispEditStock[hidden],#dispStockTools[hidden],#dispStockBankLabel[hidden]{display:none!important}
+#dispEditStock{position:fixed;top:6px;left:6px;z-index:58;min-height:38px;font-weight:800;padding:4px 12px;background:#fff;color:#7f1d1d;border:1px solid #d5c3bc;border-radius:999px}
+#dispEditStock[aria-pressed="true"]{background:#7f1d1d;color:#fff}body.menu-open #dispEditStock{visibility:hidden}
+body.stock-editor-available .dsp-notes:not(:empty){margin:44px 0 4px}body.stock-editor-available:has(.dsp-notes:not(:empty)) #dispBox{margin-top:0}body.stock-editor-mode:has(.dsp-notes:not(:empty)) #dispStockTools{margin-top:0}
+#dispStockTools{margin:42px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#f9f2ee;padding:8px;border-radius:8px;font-size:14px}
+#dispStockTools label{display:flex;align-items:center;gap:6px}#dispStockTools select{margin:0;width:auto;max-width:60vw}
+body.on-display.stock-editor-mode #dispBox{margin-top:0}
+.bk table.stk .disp-stock-cell{display:block;min-width:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;box-shadow:none;text-decoration:underline;text-decoration-color:#7f1d1d65;text-underline-offset:.15em}
+.bk table.stk .disp-stock-cell:focus-visible{outline:2px solid #7f1d1d;outline-offset:-2px}
+#dispStockEditor *,#dispStockEditor{-webkit-tap-highlight-color:transparent}body.on-display #tab-display{-webkit-tap-highlight-color:transparent}#dispStockEditor{background:#fff;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:390px;overflow:auto;color:#27211e;padding:18px}
+#dispStockEditor h2{margin:0 0 8px}#dispStockContext{font-weight:800;margin:0 0 8px}#dispStockEditor input{font-size:17px}#dispStockThreshold{margin-top:8px}#dispStockThreshold summary{cursor:pointer;color:#704139}#dispStockStatus{color:#8b231e;margin:8px 0;min-height:1em}
+@media(max-width:560px){#dispEditStock{font-size:12px;min-height:34px;padding-inline:8px}.disp-stock-cell{-webkit-tap-highlight-color:transparent;touch-action:manipulation}}
 .dsp-banks{display:grid;gap:8px;height:100%;font-size:var(--fs,15px);align-content:stretch}
 .dsp-notes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 128px 6px 0;min-height:0}
 @media(max-width:560px){body.on-display .dsp-menubtn{font-size:12px;padding:0 10px;height:34px}.dsp-notes{margin-right:104px}}.dsp-notes:empty{display:none}
@@ -344,6 +356,25 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 .bk .stk th{background:transparent !important}
 .bk::before{opacity:.14}
 
+#fbGate .gate-wrap{max-width:640px;margin:0 auto;padding:20px 12px}
+#fbGate .gate-card{background:#fff;border-radius:16px;padding:18px;color:#27211e}
+#fbGate h2,#fbGate h3{margin:0 0 8px}#fbGate .gate-brand{text-align:center;color:#7f1d1d;margin-bottom:12px}
+#fbGate img{max-width:100%;max-height:80px;margin-bottom:6px}#fbGate [hidden]{display:none!important}
+#fbGate #gReg{border-top:1px solid #e9ded9;margin-top:12px;padding-top:12px}
+#fbGate .gate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+#fbGate label{font-weight:700}
+#fbGate input,#fbGate select{box-sizing:border-box;width:100%!important;margin:.3em 0 .6em;font-size:16px;min-height:42px}
+#fbGate fieldset{border:1px solid #e0c9c1;border-radius:8px;margin:6px 0;padding:8px}
+#fbGate #gBtnReg{background:#166534;color:#fff}
+#fbGate .gate-msg{margin:6px 0;color:#921f23}#fbGate .gate-msg:empty{display:none}#fbGate .gate-msg.ok{color:#166534}
+#fbGate #gForgot{font-size:13px;margin-top:8px}#fbGate #gForgot summary{cursor:pointer;color:#7f1d1d}
+@media(max-width:440px){#fbGate .gate-card{padding:14px}#fbGate label{font-size:13px}#fbGate #rBank{grid-column:1/-1}}
+html:not(:fullscreen) body.on-display.has-join-banner #dispMenuBtn,html:not(:fullscreen) body.on-display.has-join-banner #dispEditStock{top:calc(var(--join-offset, 42px) + 6px)}
+html:not(:fullscreen) body.on-display.has-join-banner #tab-display{padding-top:var(--join-offset, 42px)}
+html:not(:fullscreen) body.on-display.menu-open.has-join-banner .tabs{top:var(--join-offset, 42px)}
+html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:calc(var(--join-offset, 42px) + 58px)}
+.uPerms label{display:flex!important;align-items:center;gap:8px;margin:0}.uPerms input.uPerm{width:auto;margin:0}.uPerms .uViewOnly{margin-bottom:6px}
+.list-rename{min-height:28px;padding:1px 6px;margin:0 4px;border-radius:7px;font-size:12px;background:#fff;color:#7f1d1d}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -370,8 +401,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 </header>
 
 <nav class="tabs">
-  <button class="tab" data-tab="display">🖥️ شاشة العرض</button>
-  <button class="tab active" data-tab="entry">🩸 إدخال الرصيد</button>
+  <button class="tab active" data-tab="display">🖥️ شاشة العرض</button>
   <button class="tab" data-tab="requests">📨 الطلبات والموافقات</button>
   <button class="tab" data-tab="sync">☁️ قاعدة البيانات المشتركة</button>
   <button class="tab" data-tab="io">📥 استيراد / 📤 تصدير</button>
@@ -379,17 +409,23 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
   <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
 </nav>
 <main>
-  <section id="tab-display" class="panel">
+  <section id="tab-display" class="panel active">
     <div id="dispMenu" class="dsp-menu">
       <div class="dsp-title"><h2>🩸 شاشة شبكة الدم</h2><span id="dispTime" class="dim"></span></div>
-      <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispHome">🏠 رجوع إلى القوائم</button><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
+      <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
       <div class="legend"><span class="lg ok">متوفر</span><span class="lg low">على وشك النفاذ</span><span class="lg out">غير متوفر</span><span class="lg req">طلب</span><span class="lg appr">موافقة</span></div>
     </div>
     <div id="dispNotes" class="dsp-notes"></div>
+    <button type="button" id="dispEditStock" hidden aria-pressed="false">تعديل الرصيد</button>
+    <div id="dispStockTools" hidden>
+      <label id="dispStockBankLabel" hidden>المصرف <select id="dispStockBank" aria-label="المصرف"></select></label>
+      <button type="button" id="dispStockConfirm" disabled>تأكيد تحديث اليوم</button>
+      <span>اضغط رقم الخانة لإدخال الرصيد الجديد.</span>
+    </div>
     <div id="dispBox"></div>
     <button type="button" id="dispMenuBtn" class="dsp-menubtn" aria-label="خيارات العرض">☰ خيارات العرض</button>
   </section>
-  <section id="tab-entry" class="panel active"></section>
+
   <section id="tab-requests" class="panel"></section>
   <section id="tab-sync" class="panel">
     <h2>قاعدة البيانات المشتركة</h2>
@@ -482,6 +518,26 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 </main>
 
 
+  <dialog id="dispStockEditor" aria-labelledby="dispStockTitle">
+    <form id="dispStockForm" novalidate>
+      <h2 id="dispStockTitle">تعديل الرصيد</h2>
+      <p id="dispStockContext"></p>
+      <p id="dispStockCurrent" class="hint"></p>
+      <label>الرصيد الجديد <input id="dispStockAmount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" autofocus></label>
+      <details id="dispStockThreshold"><summary>حد النفاذ (اختياري)</summary>
+        <label>حد النفاذ <input id="dispStockLow" type="text" inputmode="numeric" autocomplete="off" placeholder="الافتراضي 5"></label>
+      </details>
+      <p id="dispStockStatus" role="status" aria-live="polite"></p>
+      <div class="actions"><button type="submit" class="primary" id="dispStockSave">حفظ الرصيد</button><button type="button" id="dispStockCancel">إلغاء</button></div>
+    </form>
+  </dialog>
+  <dialog id="listLabelDialog" aria-labelledby="listLabelTitle">
+    <form id="listLabelForm"><h2 id="listLabelTitle">تعديل تسمية القيمة</h2>
+      <p class="hint">تتغيّر التسمية في القوائم والشاشة، ويبقى مفتاح السجلات السابقة كما هو.</p>
+      <label>التسمية الجديدة <input id="listLabelValue" maxlength="70" required autocomplete="off"></label>
+      <p id="listLabelStatus" role="status"></p><div class="actions"><button type="submit" id="listLabelSave" class="primary">حفظ</button><button type="button" id="listLabelCancel">إلغاء</button></div>
+    </form>
+  </dialog>
   <dialog id="helpDialog">
     <h2>📖 مساعدة</h2>
     <div class="help-body">
@@ -489,7 +545,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
       <p><b>1) حساب جديد:</b> اضغط «ما عندي حساب، انشاء حساب جديد»، واكتب اسمك واسم المستخدم وكلمة المرور واسم مصرفك. بعدها ينتظر حسابك موافقة المدير.</p>
       <p><b>2) المدير:</b> من تبويب «قاعدة البيانات المشتركة» يراجع الطلبات، يكتب أو يصحح اسم المصرف، ويوافق ويحدد الصلاحيات. المصرف يظهر بالشاشة تلقائياً بعد دخول موظفه.</p></div>
       <h3>شاشة العرض</h3><p>تعرض أرصدة كل المصارف حسب الفصيلة ونوع المنتج، وتتحدث تلقائياً. الأخضر متوفر، الأصفر على وشك النفاذ، الأحمر غير متوفر. الطلبات بالأزرق والموافقات بالفيروزي مع اسم المصرف والموظف. اختر مصرفاً واحداً أو «كل المصارف»، وزر «ملء الشاشة» للشاشات الكبيرة. إذا ما حدّث المصرف اليوم يظهر عليه تنبيه.</p>
-      <h3>إدخال الرصيد</h3><p>كل مصرف يعدّل رصيده فقط: اختر الفصيلة والمنتج واكتب العدد ثم «إضافة» أو «تقليل» أو «تعديل». «حد النفاذ» هو الرقم الذي تحته يصير اللون أصفر (الافتراضي 5). «تأكيد تحديث اليوم» يثبّت أن الأرصدة صحيحة اليوم. القيم الجديدة تكتبها بالحقل وتنحفظ بالقائمة.</p>
+      <h3>تعديل الرصيد من الشاشة</h3><p>اضغط رقم الخانة في جدول المصرف، واكتب الرصيد الجديد ثم احفظ. الرقم الجديد يحلّ محل الرصيد السابق. اضغط «تعديل الرصيد» لعرض كل الخانات، بما فيها الفارغة، ولتأكيد تحديث اليوم. يتاح التعديل حسب صلاحية الحساب.</p>
       <h3>الطلبات والموافقات</h3><p>اكتب الفصيلة والمنتج والعدد وأرسل الطلب. موظف من مصرف ثاني يضغط «موافقة»، ويظهر على الشاشة اسم الطالب والموافق تلقائياً من حساباتهم. تقدر تلغي طلبك.</p>
       <h3>استيراد وتصدير والقوائم</h3><p>الاستيراد والتصدير من ملفات إكسل لكل سجل. تبويب «القوائم» يضيف قيماً للقوائم المنسدلة.</p>
       <h3>استكشاف الأخطاء</h3><ul><li>الأرقام لا تتحدث: تأكد من الإنترنت ومن تسجيل الدخول.</li><li>لا تظهر ميزة جديدة: «قاعدة البيانات المشتركة» ثم «التحقق من وجود تحديث».</li><li>الرسالة «حسابك غير مربوط بمصرف»: اطلب من المدير تحديد مصرفك.</li></ul>
@@ -974,6 +1030,46 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     }
     delete small[slug];
   }
+  // One stock cell: keep the same collection, row fields and auth. Guard against
+  // overwriting a newer balance or silently resurrecting a deleted row.
+  async function replaceStockCell(expected, row) {
+    const path = '/tabs/stock/rows/' + encodeURIComponent(row.id);
+    const name = docName('stock', row.id);
+    let raw = null;
+    try { raw = await fs('GET', path); }
+    catch (e) { if (e.status !== 404) throw e; }
+    const remote = raw ? parseDoc(raw) : null;
+    if (remote && (remote.del || (remote.bk || remote.cells[4]) !== row.bk ||
+        remote.cells[5] !== row.cells[5] || remote.cells[6] !== row.cells[6])) return { status: 'conflict' };
+    const comparable = c => JSON.stringify(c && [c[1], c[2], c[4], c[5], c[6], c[7], c[8]]);
+    if (!!remote !== !!expected || (remote && (!raw.updateTime || comparable(remote.cells) !== comparable(expected)))) return { status: 'conflict' };
+    const upd = nextTs(), ts = remote && remote.ts ? remote.ts : upd;
+    const fields = { ts: { integerValue: String(ts) }, upd: { integerValue: String(upd) }, bk: { stringValue: row.bk }, c: { stringValue: JSON.stringify(norm(row.cells)) } };
+    try {
+      await fs('POST', ':commit', { writes: [{ update: { name, fields }, currentDocument: raw ? { updateTime: raw.updateTime } : { exists: false } }] });
+    } catch (e) { if ([409, 412].includes(e.status) || /FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(e.message || '')) return { status: 'conflict' }; throw e; }
+    const e = caches.stock;
+    if (e) { absorb(e, { id: row.id, ts, upd, del: false, bk: row.bk, cells: norm(row.cells) }); persist('stock'); }
+    try { rtPing('stock'); } catch (e) {}
+    return { status: 'ok' };
+  }
+  // Use the existing institution catalogue document; merge only the requested
+  // keys and reject stale writes to those keys. No rules or stock migration.
+  async function updateDisplaySettings(base, draft) {
+    const path = '/public/tree';
+    const raw = await fs('GET', path);
+    let current;
+    try { current = JSON.parse(raw.fields.j.stringValue); } catch (e) { throw new Error('تعذّر قراءة الإعدادات الحالية.'); }
+    const keys = ['values','labels'].filter(k => JSON.stringify(base[k]) !== JSON.stringify(draft[k]));
+    if (!keys.length) return current;
+    if (!raw.updateTime || keys.some(k => JSON.stringify(base[k]) !== JSON.stringify(current[k]))) throw new Error('تغيّرت الإعدادات. حدّث القائمة ثم أعد المحاولة.');
+    for (const k of keys) current[k] = draft[k];
+    const value = JSON.stringify(current);
+    if (value.length >= 60000) throw new Error('حجم الإعدادات أكبر من الحد المسموح.');
+    await fs('POST', ':commit', { writes: [{ update: { name: 'projects/' + CFG().projectId + '/databases/(default)/documents/public/tree', fields: { j: { stringValue: value } } }, updateMask: { fieldPaths: ['j'] }, currentDocument: { updateTime: raw.updateTime } }] });
+    try { rtPing('tree'); } catch (e) {}
+    return current;
+  }
   function resetCache(slugs) {
     slugs.forEach(sl => { delete caches[sl]; delete inflight[sl]; delete small[sl]; clearTimeout(timers[sl]); });
     return Promise.all(slugs.map(sl => idbPut(ckey(sl), null)));
@@ -1062,7 +1158,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
     const orig = methods[m]; if (!orig) return;
     methods[m] = async function () { const r = await orig.apply(null, arguments); try { if (r && r.status === 'ok') rtPing(k(Array.from(arguments))); } catch (e) {} return r; };
   });
-  root.FB = { getTree, putTree, serverOffset, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { updateDisplaySettings, replaceStockCell, getTree, putTree, serverOffset, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1071,7 +1167,7 @@ input[data-pick]{cursor:pointer;caret-color:transparent}
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-09.0756';
+const BUILD_ID = '2026-12-12.0024';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1138,7 +1234,83 @@ function saveCustomLists(custom) {
   localStorage.setItem(LISTS_KEY, JSON.stringify(clean));
   return clean;
 }
-function getList(key) { const custom = loadCustomLists(); return [...DEFAULT_LISTS[key], ...(custom[key] || [])]; }
+// Labels may change without changing stable stock keys, requests or exports.
+function catalogLabel(key, value) {
+  if (window.OFFLINE_MODE) return value;
+  const aliases = typeof TREE === 'undefined' ? [] : (TREE.labels || []);
+  const v = aliases.find(a => a && a.k === key && a.v === value);
+  return v ? v.n + ' (' + value + ')' : value;
+}
+function catalogValues(key) {
+  if (window.OFFLINE_MODE || typeof TREE === 'undefined') return [];
+  return (TREE.values || []).filter(a => a && a.k === key).map(a => a.v);
+}
+let catalogBusy = false;
+function canEditCatalog() { return syncSignedIn() && can('lists') && !window.OFFLINE_MODE; }
+function paintCatalog() {
+  renderChoiceControls(); renderListsUI(); renderAll();
+}
+async function applyDisplayConfig(change) {
+  const base = JSON.stringify(TREE);
+  const draft = JSON.parse(base);
+  change(draft);
+  const next = await FB.updateDisplaySettings(JSON.parse(base), draft);
+  TREE = next;
+  localStorage.setItem(TREE_KEY, JSON.stringify(next));
+  paintCatalog();
+}
+function editCatalog(key, value) {
+  if (!canEditCatalog() || !['blood', 'product', 'units'].includes(key) || !getList(key).includes(value)) return;
+  const d = $('#listLabelDialog');
+  d.dataset.key = key; d.dataset.value = value;
+  $('#listLabelValue').value = ((TREE.labels || []).find(x => x.k === key && x.v === value) || {}).n || value;
+  $('#listLabelStatus').textContent = '';
+  if (!d.open) d.showModal();
+  $('#listLabelValue').select();
+}
+function cleanCatalog(key, input, adding) {
+  let v = String(input).normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (!v || v.length > 70 || v === MARK || ['__proto__','constructor','prototype'].includes(v)) throw new Error('أدخل قيمة واضحة لا تتجاوز 70 حرفاً.');
+  if (adding && key === 'units') { const n = stockNumber(v); if (n === null || n < 1 || n > 1000) throw new Error('عدد الوحدات من 1 إلى 1000.'); v = String(n); }
+  return v;
+}
+async function addCatalog(key, input) {
+  if (!canEditCatalog() || catalogBusy || !['blood','product','units'].includes(key)) return;
+  catalogBusy = true;
+  try {
+    const value = cleanCatalog(key, input, true);
+    if (getList(key).some(v => v === value || (TREE.labels || []).some(x => x.k === key && x.v === v && x.n === value))) throw new Error('هذه القيمة موجودة في القائمة.');
+    await applyDisplayConfig(draft => { draft.values = [...(draft.values || []), { k: key, v: value }]; });
+    auditLog('إضافة قيمة إلى القوائم', LIST_TITLES[key] + ' • ' + value); syncAudit().catch(() => {});
+    toast('تم حفظ القيمة في القائمة');
+  } catch (err) { toast(err.status === 403 ? 'قاعدة البيانات لم تسمح بتعديل القوائم.' : err.message || 'تعذّر حفظ القائمة.'); await loadTree(); }
+  finally { catalogBusy = false; }
+}
+$('#listLabelCancel').addEventListener('click', () => { if (!catalogBusy) $('#listLabelDialog').close(); });
+$('#listLabelDialog').addEventListener('cancel', e => { if (catalogBusy) e.preventDefault(); });
+$('#listLabelForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!canEditCatalog() || catalogBusy) return;
+  const dialog = $('#listLabelDialog'), key = dialog.dataset.key, value = dialog.dataset.value;
+  const input = $('#listLabelValue'), status = $('#listLabelStatus'), save = $('#listLabelSave');
+  if (!['blood','product','units'].includes(key) || !getList(key).includes(value)) return;
+  try {
+    const next = cleanCatalog(key, input.value, false), old = ((TREE.labels || []).find(x => x.k === key && x.v === value) || {}).n || value;
+    if (old === next) { dialog.close(); return; }
+    if (getList(key).some(v => v !== value && ((TREE.labels || []).some(x => x.k === key && x.v === v && x.n === next) || v === next))) throw new Error('هذه التسمية مستخدمة في القائمة.');
+    catalogBusy = save.disabled = true;
+    await applyDisplayConfig(draft => {
+      draft.labels = (draft.labels || []).filter(x => x.k !== key || x.v !== value);
+      if (next !== value) draft.labels.push({ k: key, v: value, n: next });
+    });
+    auditLog('تعديل تسمية في القوائم', LIST_TITLES[key] + ' • ' + old + ' ← ' + next); syncAudit().catch(() => {});
+    dialog.close(); toast('تم حفظ التسمية');
+  } catch (err) { status.textContent = err.status === 403 ? 'قاعدة البيانات لم تسمح بتعديل القوائم.' : err.message || 'تعذّر حفظ التسمية.'; await loadTree(); }
+  finally { catalogBusy = save.disabled = false; }
+});
+function getList(key) {
+  const custom = loadCustomLists();
+  return [...new Set([...(DEFAULT_LISTS[key] || []), ...(custom[key] || []), ...catalogValues(key)])];
+}
 // a value typed into a list-backed field is remembered in the lists
 function learnValue(key, v) {
   v = String(v || '').trim();
@@ -1238,16 +1410,18 @@ function renderListsUI() {
   const note = $('#listsSyncNote');
   // offline copy: no server tree, so the bank list is edited here on the device
   box.innerHTML = Object.keys(DEFAULT_LISTS).filter(k => k !== 'bloodBankName' || window.OFFLINE_MODE).map(key => {
+    const manage = canEditCatalog(), offline = !!window.OFFLINE_MODE;
     const extra = key === 'bloodBankName' ? bankChoices().filter(b => !getList(key).includes(b)) : [];
     const chips = extra.map(v => '<span class="list-chip">' + esc(v) + ' <span class="list-default" title="مصرف مسجّل">•</span></span>').join('') + getList(key).map(v => {
       const removable = !DEFAULT_LISTS[key].includes(v);
-      return '<span class="list-chip' + (removable ? ' custom' : '') + '">' + esc(v) +
-        (removable ? ' <button type="button" class="list-remove" data-list="' + key + '" data-value="' + esc(v) + '" title="حذف">✕</button>' : ' <span class="list-default" title="قيمة افتراضية">•</span>') + '</span>';
+      return '<span class="list-chip' + (removable ? ' custom' : '') + '">' + esc(catalogLabel(key, v)) +
+        (manage ? ' <button type="button" class="list-rename" data-list-edit="' + key + '" data-value="' + esc(v) + '">تعديل</button>' : '') +
+        (removable && offline ? ' <button type="button" class="list-remove" data-list="' + key + '" data-value="' + esc(v) + '" title="حذف">✕</button>' : ' <span class="list-default" title="قيمة افتراضية">•</span>') + '</span>';
     }).join('');
     return '<div class="io-box"><h3>' + esc(LIST_TITLES[key]) + '</h3><div class="list-chips">' + chips + '</div>' +
-      '<div class="list-add"><input type="text" id="listAdd-' + key + '" placeholder="قيمة جديدة…" autocomplete="off">' +
-      '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' +
-      '<p class="hint">القيم الافتراضية (بعلامة •) لا يمكن حذفها. القيم التي تضيفها تظهر في كل القوائم المنسدلة فوراً، وتُزامَن مع قاعدة البيانات المشتركة عند المزامنة.</p></div>';
+      (manage || offline ? '<div class="list-add"><input type="text" id="listAdd-' + key + '" placeholder="قيمة جديدة…" autocomplete="off">' +
+      '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' : '') +
+      '<p class="hint">' + (offline ? 'القيم الافتراضية لا تُحذف.' : 'تعديل التسمية لا يحذف القيمة ولا يفصل الأرصدة أو الطلبات القديمة عنها.') + '</p></div>';
   }).join('');
   if (note) note.textContent = syncSignedIn() ? '' : 'القوائم محفوظة على هذا الجهاز فقط إلى أن تسجّل الدخول وتزامن.';
 }
@@ -1636,7 +1810,7 @@ function applyPerms() {
   try { renderAppName(); } catch (e) {}
   try {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
-    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') && !window.OFFLINE_MODE };
+    const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: window.OFFLINE_MODE && can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') && !window.OFFLINE_MODE };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
     const act = document.querySelector('.tab.active');
     if (act && act.style.display === 'none') switchTab('display');
@@ -2036,9 +2210,9 @@ if (window.PAGE_LOADER) {
 const AUDIT_KEY = 'bloodNet.audit.v1';
 function loadAudit() { try { return JSON.parse(localStorage.getItem(AUDIT_KEY)) || []; } catch (e) { return []; } }
 function saveAudit(list) { localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); }
-function auditLog(action, details) {
+function auditLog(action, details, bank = curBank()) {
   const list = loadAudit();
-  const entry = { id: uid(), at: srvNow().toISOString(), by: (currentEnteredBy() || getAuth().email || '') + (curBank() ? ' • ' + curBank() : ''), action, details: String(details || '') };
+  const entry = { id: uid(), at: srvNow().toISOString(), by: (currentEnteredBy() || getAuth().email || '') + (bank ? ' • ' + bank : ''), action, details: String(details || '') };
   list.push(entry);
   saveAudit(list);
   return entry;
@@ -2174,7 +2348,7 @@ function requestsView() {
 function reqCardHtml(v) {
   const r = v.r, ok = v.apps.length > 0;
   return '<div class="rq ' + (ok ? 'appr' : 'new') + '"><div class="rq-h">' + (ok ? '✅ تمت الموافقة' : '📨 طلب جديد') + '<span>' + esc(ago(r.cr)) + '</span></div>' +
-    '<div class="rq-b"><b>' + esc(r.bank) + '</b> يطلب <b>' + esc(r.qty) + '</b> وحدة <b>' + esc(r.product) + '</b> فصيلة <b dir="ltr">' + esc(r.blood) + '</b></div>' +
+    '<div class="rq-b"><b>' + esc(r.bank) + '</b> يطلب <b>' + esc(r.qty) + '</b> وحدة <b>' + esc(catalogLabel('product', r.product)) + '</b> فصيلة <b dir="ltr">' + esc(catalogLabel('blood', r.blood)) + '</b></div>' +
     '<div class="rq-s">الطالب: ' + esc(r.by || '—') + ' • ' + esc(fmtLocal(r.cr)) + (r.note ? ' • ' + esc(r.note) : '') + '</div>' +
     v.apps.map(a => '<div class="rq-a">✔ وافق: <b>' + esc(a.bank) + '</b> • الموظف: ' + esc(a.by || '—') + ' • ' + esc(fmtLocal(a.cr)) + '</div>').join('') + '</div>';
 }
@@ -2242,7 +2416,8 @@ function buildRequestsTab() {
   $('#rqSend').addEventListener('click', () => {
     if (!can('reqcreate')) { toast('ما عندك صلاحية إنشاء الطلبات'); return; }
     if (!curBank()) { toast('حسابك غير مربوط بمصرف'); return; }
-    const blood = $('#rqBlood').value.trim(), product = $('#rqProd').value.trim(), qty = $('#rqQty').value.trim();
+    const picked = id => { const el = $(id); return (el.value && el.dataset.catalogKey || el.value).trim(); };
+    const blood = picked('#rqBlood'), product = picked('#rqProd'), qty = picked('#rqQty');
     if (!blood || !product) { toast('اختر الفصيلة ونوع المنتج'); return; }
     if (!(Number(qty) >= 1 && Number(qty) <= 1000) || Number(qty) !== Math.floor(Number(qty))) { toast('عدد الوحدات من 1 إلى 1000'); return; }
     addRec('requests', { blood, product, qty, status: 'مفتوح', note: $('#rqNote').value.trim() });
@@ -2598,19 +2773,25 @@ $('#wipeAll').addEventListener('click', async () => {
 document.addEventListener('click', e => {
   const addBtn = e.target && e.target.closest ? e.target.closest('[data-add-list]') : null;
   if (addBtn) {
-    const key = addBtn.dataset.addList, input = $('#listAdd-' + key), r = addListValue(key, input ? input.value : '');
+    const key = addBtn.dataset.addList, input = $('#listAdd-' + key);
+    if (!window.OFFLINE_MODE) { addCatalog(key, input && input.value); return; }
+    const r = addListValue(key, input ? input.value : '');
     if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : 'اكتب قيمة أولاً'); else toast('تمت إضافة القيمة إلى القائمة');
     return;
   }
+  const labelEdit = e.target.closest && e.target.closest('[data-list-edit]');
+  if (labelEdit && $('#listsBox').contains(labelEdit)) { editCatalog(labelEdit.dataset.listEdit, labelEdit.dataset.value); return; }
   const rmBtn = e.target && e.target.closest ? e.target.closest('.list-remove') : null;
-  if (rmBtn) { const r = removeListValue(rmBtn.dataset.list, rmBtn.dataset.value); toast(r.ok ? 'تم حذف القيمة من القائمة' : 'لا يمكن حذف قيمة افتراضية'); }
+  if (rmBtn && window.OFFLINE_MODE && rmBtn.dataset.list) { const r = removeListValue(rmBtn.dataset.list, rmBtn.dataset.value); toast(r.ok ? 'تم حذف القيمة من القائمة' : 'لا يمكن حذف قيمة افتراضية'); }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const input = e.target && e.target.closest ? e.target.closest('input[id^="listAdd-"]') : null;
   if (!input) return;
   e.preventDefault();
-  const r = addListValue(input.id.replace('listAdd-', ''), input.value);
+  const key = input.id.replace('listAdd-', '');
+  if (!window.OFFLINE_MODE) { addCatalog(key, input.value); return; }
+  const r = addListValue(key, input.value);
   if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : 'اكتب قيمة أولاً'); else toast('تمت إضافة القيمة إلى القائمة');
 });
 $('#btnSaveInstitution').addEventListener('click', () => { if (saveInstitutionFromDialog()) { renderAll(); } });
@@ -2625,7 +2806,13 @@ $('#btnHeaderHelp').addEventListener('click', () => { if (helpDialog && helpDial
 $('#btnCloseHelp').addEventListener('click', () => { if (helpDialog) helpDialog.close(); });
 
 // ---------- init ----------
-buildEntryTab();
+// Only the separately distributed offline tool retains its entry-only workflow.
+if (window.OFFLINE_MODE) {
+  $('[data-tab="display"]').insertAdjacentHTML('afterend', '<button class="tab" type="button" data-tab="entry">🩸 إدخال الرصيد</button>');
+  $('#tab-display').insertAdjacentHTML('afterend', '<section id="tab-entry" class="panel"></section>');
+  $('[data-tab="entry"]').addEventListener('click', () => switchTab('entry'));
+  buildEntryTab();
+}
 buildRequestsTab();
 renderChoiceControls();
 renderListsUI();
@@ -2633,7 +2820,7 @@ renderAll();
 refreshSyncUI();
 renderInstitution();
 applyAccountInstitution();
-try { const lt = localStorage.getItem(PFX + 'lastTab.v1'); if (lt && [...$$('.tab')].some(b => b.dataset.tab === lt) && document.getElementById('tab-' + lt)) switchTab(lt); } catch (e) {}
+// Restore after the display controller below has initialized.
 ensureInstitutionSetup();
 setInterval(() => { try { const dlg = $('#institutionDialog'); if (syncSignedIn() && !institutionComplete() && dlg && !dlg.open) { applyAccountInstitution(); if (!institutionComplete()) openInstitutionDialog(true); } } catch (e) {} }, 2500);
 setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true).catch(() => {}); }, 800);
@@ -2691,7 +2878,7 @@ function treeBankSelectHtml(cls, value, id) {
 window.treeBankSelectHtml = treeBankSelectHtml; window.deptOfBank = deptOfBank;
 async function loadTree() {
   try { if (!(window.FB && FB.getTree)) return; const t = await FB.getTree(); if (!t || !Array.isArray(t.d)) return;
-    if (JSON.stringify(t) !== JSON.stringify(TREE)) { TREE = t; try { renderAppName(); renderLogo(); } catch (e) {} localStorage.setItem(TREE_KEY, JSON.stringify(t)); try { renderTreeUI(); } catch (e) {} try { redrawDisplay(); } catch (e) {} try { window.__refreshStaffBanks && window.__refreshStaffBanks(); } catch (e) {} }
+    if (JSON.stringify(t) !== JSON.stringify(TREE)) { TREE = t; try { renderAppName(); renderLogo(); } catch (e) {} localStorage.setItem(TREE_KEY, JSON.stringify(t)); try { renderChoiceControls(); renderListsUI(); renderRequests(); } catch (e) {} try { redrawDisplay(); } catch (e) {} try { window.__refreshStaffBanks && window.__refreshStaffBanks(); } catch (e) {} }
   } catch (e) {}
 }
 async function saveTree(okMsg) {
@@ -2764,14 +2951,14 @@ function openPick(el) {
   const dlg = $('#pickDlg'); if (!dlg || el.disabled) return;
   const vals = pickValues(el.dataset.pick);
   const lab = el.closest('label'); $('#pickTitle').textContent = lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '';
-  $('#pickList').innerHTML = vals.length ? vals.map(v => '<button type="button" class="pick-o' + (v === el.value ? ' sel' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('') : '<p class="dim">القائمة فارغة. أضف قيماً من تبويب «القوائم».</p>';
+  $('#pickList').innerHTML = vals.length ? vals.map(v => '<button type="button" class="pick-o' + (v === (el.dataset.catalogKey || el.value) ? ' sel' : '') + '" data-v="' + esc(v) + '">' + esc(catalogLabel(el.dataset.pick, v)) + '</button>').join('') : '<p class="dim">القائمة فارغة. أضف قيماً من تبويب «القوائم».</p>';
   dlg.__el = el; if (!dlg.open) dlg.showModal();
 }
 document.addEventListener('click', e => {
   const inp = e.target.closest('input[data-pick]'); if (inp) { e.preventDefault(); inp.blur(); openPick(inp); return; }
   const o = e.target.closest('#pickList .pick-o'); if (!o) return;
   const dlg = $('#pickDlg'), el = dlg.__el; dlg.close(); if (!el) return;
-  el.value = o.dataset.v; el.dispatchEvent(new Event('change', { bubbles: true }));
+  el.dataset.catalogKey = o.dataset.v; el.value = catalogLabel(el.dataset.pick, o.dataset.v); el.dispatchEvent(new Event('change', { bubbles: true }));
   const nx = NEXT_FIELD[el.id] && document.getElementById(NEXT_FIELD[el.id]);
   if (nx) setTimeout(() => { if (nx.dataset.pick) openPick(nx); else { nx.focus(); try { nx.select(); } catch (er) {} } }, 120);
 });
@@ -2844,19 +3031,24 @@ function layoutFor(n, mode, sb, show, aw, ah) {
   if (m === 'sum') return { mode: 'sum', cols: sm.cols, fs: Math.max(6, Math.min(56, sm.f)) };
   return { mode: m === 'hide0' ? 'hide0' : 'full', cols: full.cols, fs: Math.max(6, Math.min(64, full.f)) };
 }
-function tblHtml(cells, mode) {
+function tblHtml(cells, mode, editBank) {
   let prods = getList('product'), bl = getList('blood');
   if (mode === 'hide0') { bl = bl.filter(g => prods.some(p => cells[g] && cells[g][p] && cells[g][p].qty > 0)); prods = prods.filter(p => bl.some(g => cells[g] && cells[g][p] && cells[g][p].qty > 0)); }
   if (!bl.length) return '<p class="dim nodata">لا توجد أرصدة</p>';
-  let h = '<table class="stk"><thead><tr><th></th>' + prods.map(p => '<th>' + esc(p) + '</th>').join('') + '</tr></thead><tbody>';
-  bl.forEach(g => { h += '<tr><th dir="ltr">' + esc(g) + '</th>' + prods.map(p => { const c = (cells[g] || {})[p]; if (mode === 'hide0' && (!c || c.qty <= 0)) return '<td class="nil"></td>'; const st = cellState(c); return '<td class="' + st + '"><b>' + (c ? c.qty : 0) + '</b></td>'; }).join('') + '</tr>'; });
+  let h = '<table class="stk"><thead><tr><th></th>' + prods.map(p => '<th>' + esc(catalogLabel('product', p)) + '</th>').join('') + '</tr></thead><tbody>';
+  bl.forEach(g => { h += '<tr><th scope="row" dir="ltr">' + esc(catalogLabel('blood', g)) + '</th>' + prods.map(p => {
+    const c = (cells[g] || {})[p]; if (mode === 'hide0' && (!c || c.qty <= 0)) return '<td class="nil"></td>';
+    const qty = c ? c.qty : 0, st = cellState(c);
+    const num = editBank ? '<button type="button" class="disp-stock-cell" data-group="' + esc(g) + '" data-product="' + esc(p) + '" aria-label="' + esc('تعديل الرصيد: ' + editBank + '، ' + catalogLabel('blood', g) + '، ' + catalogLabel('product', p) + '، ' + qty) + '"><b>' + qty + '</b></button>' : '<b>' + qty + '</b>';
+    return '<td class="' + st + '">' + num + '</td>';
+  }).join('') + '</tr>'; });
   return h + '</tbody></table>';
 }
 function wmStyle(b) { const w = wmFor(b); return w ? ' style="--wm:url(' + w + ')"' : ''; }
 function sumCard(name, b, fl) {
   const f = freshness(b.last), tot = g => Object.keys(b.cells[g] || {}).reduce((a, p) => a + b.cells[g][p].qty, 0);
   return '<article class="bk sm ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(name) + '"' + wmStyle(name) + ' title="' + esc(f.txt) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(name) + '</h3></header><div class="tiles">' +
-    getList('blood').map(g => { const t = tot(g); return '<div class="t ' + (t <= 0 ? 'out' : t <= DEF_LOW ? 'low' : 'ok') + '"><s dir="ltr">' + esc(g) + '</s><b>' + t + '</b></div>'; }).join('') + '</div></article>';
+    getList('blood').map(g => { const t = tot(g); return '<div class="t ' + (t <= 0 ? 'out' : t <= DEF_LOW ? 'low' : 'ok') + '"><s dir="ltr">' + esc(catalogLabel('blood', g)) + '</s><b>' + t + '</b></div>'; }).join('') + '</div></article>';
 }
 function renderDisplayNotes(sb, sel) {
   const rv = requestsView(), now = srvNow().getTime();
@@ -2875,9 +3067,146 @@ function showRequestsDialog() {
   $('#reqDlgBody').innerHTML = '<h2>📨 الطلبات والموافقات</h2>' + (list.length ? list.map(reqCardHtml).join('') : '<p class="dim">لا توجد طلبات حالياً.</p>');
   const d = $('#reqDlg'); if (!d.open) d.showModal();
 }
+// The full table is available on demand without replacing the user's display filters.
+let editMode = false, editBank = '', cellEdit = null, cellBusy = false;
+function displayStockUser() {
+  if (window.OFFLINE_MODE) return null;
+  try {
+    const a = getAuth();
+    return a.status === 'signed_in' && a.uid && can('stock') && (a.role === 'admin' || (a.inst && a.inst.b)) ? a : null;
+  } catch (err) { return null; }
+}
+function canEditDisplayStock(bank) {
+  const a = displayStockUser();
+  return !!(bank && a && (a.role === 'admin' || a.inst.b === bank));
+}
+function updateDisplayEditor(banks) {
+  const a = displayStockUser(), isAdmin = a && a.role === 'admin';
+  const opts = isAdmin ? banks : a ? [a.inst.b] : [];
+  if (!a) editMode = false;
+  if (!opts.includes(editBank)) editBank = (isAdmin ? (opts.includes(curBank()) ? curBank() : '') : opts[0]) || '';
+  const btn = $('#dispEditStock'); btn.hidden = !a;
+  btn.setAttribute('aria-pressed', String(editMode)); btn.textContent = editMode ? 'إنهاء تعديل الرصيد' : 'تعديل الرصيد';
+  $('#dispStockTools').hidden = !editMode; $('#dispStockBankLabel').hidden = !isAdmin;
+  const select = $('#dispStockBank');
+  const html = opts.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('');
+  if (select.__h !== html) { select.innerHTML = html; select.__h = html; }
+  if (select.value !== editBank) select.value = editBank;
+  if (!editBank) select.selectedIndex = -1;
+  $('#dispStockConfirm').disabled = !canEditDisplayStock(editBank) || cellBusy;
+  document.body.classList.toggle('stock-editor-available', !!a);
+  document.body.classList.toggle('stock-editor-mode', editMode);
+}
+function localStockCell(bank, blood, product) {
+  const id = REG.stock.idFn({ blood, product }, bank);
+  const rows = rload('stock');
+  const matches = rows.filter(r => !r.d && r.c[4] === bank && r.c[5] === blood && r.c[6] === product);
+  const keyed = rows.find(r => r.id === id);
+  if (matches.length > 1 || (keyed && (keyed.d || keyed.c[4] !== bank || keyed.c[5] !== blood || keyed.c[6] !== product)) ||
+      (matches[0] && matches[0].dirty)) return { blocked: true };
+  return { id: matches[0] ? matches[0].id : id, base: matches[0] ? matches[0].c.slice() : null };
+}
+function openDisplayStock(bank, blood, product, trigger) {
+  const a = displayStockUser(), dialog = $('#dispStockEditor');
+  if (dialog.open || cellBusy || !a || !canEditDisplayStock(bank) || !getList('blood').includes(blood) || !getList('product').includes(product)) return;
+  const cell = localStockCell(bank, blood, product);
+  if (cell.blocked) { toast('تعذّر فتح الخانة: يوجد تغيير قيد المزامنة أو تعارض في السجل.'); return; }
+  cellEdit = { bank, blood, product, uid: a.uid, trigger, ...cell };
+  $('#dispStockContext').textContent = bank + ' • ' + '\u2066' + catalogLabel('blood', blood) + '\u2069' + ' • ' + catalogLabel('product', product);
+  $('#dispStockCurrent').textContent = cell.base ? 'الرصيد الحالي: ' + cell.base[7] : 'لا يوجد رصيد مسجّل لهذه الخانة.';
+  $('#dispStockAmount').value = ''; $('#dispStockLow').value = cell.base ? cell.base[8] || '' : '';
+  $('#dispStockLow').placeholder = 'الافتراضي ' + DEF_LOW;
+  $('#dispStockThreshold').open = false; $('#dispStockStatus').textContent = '';
+  dialog.showModal(); $('#dispStockAmount').focus();
+}
+function stockNumber(text) {
+  const s = String(text).trim().replace(/[٠-٩]/g, n => '٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/[۰-۹]/g, n => '۰۱۲۳۴۵۶۷۸۹'.indexOf(n));
+  return /^\d+$/.test(s) && Number(s) <= 100000 ? Number(s) : null;
+}
+async function commitDisplayStock(ctx, qty, low, daily) {
+  if (navigator.onLine === false) throw new Error('لا يوجد اتصال بالإنترنت. لم يُحفظ الرصيد.');
+  if (syncing) await syncing;
+  const a = displayStockUser();
+  if (!a || a.uid !== ctx.uid || !canEditDisplayStock(ctx.bank) || (!daily && (!getList('blood').includes(ctx.blood) || !getList('product').includes(ctx.product)))) throw new Error('لم تعد هذه الخانة متاحة للتعديل من حسابك.');
+  const fresh = localStockCell(ctx.bank, ctx.blood, ctx.product);
+  const same = fresh.id === ctx.id && JSON.stringify(fresh.base) === JSON.stringify(ctx.base);
+  if (fresh.blocked || !same) throw stockConflict();
+  const now = srvNow().toISOString();
+  const cells = [ctx.id, now, ctx.base ? ctx.base[2] || now : now, currentEnteredBy(), ctx.bank, ctx.blood, ctx.product, String(qty), low];
+  const task = (async () => {
+    const r = await FB.replaceStockCell(ctx.base, { id: ctx.id, bk: ctx.bank, cells });
+    if (!r || r.status !== 'ok') throw stockConflict();
+    const rows = rload('stock'), i = rows.findIndex(row => row.id === ctx.id);
+    const saved = { id: ctx.id, c: cells, d: 0, dirty: 0, sy: 1 };
+    if (i < 0) rows.push(saved); else rows[i] = saved;
+    rsave('stock');
+    auditLog(daily ? 'تأكيد تحديث اليوم' : ctx.base ? 'تعديل رصيد' : 'إضافة رصيد', daily ? ctx.bank : ctx.bank + ' • ' + ctx.product + ' ' + ctx.blood + ': ' + (ctx.base ? ctx.base[7] : 'غير مسجّل') + ' → ' + qty, ctx.bank);
+    syncAudit().catch(() => {});
+    renderAll();
+    return true;
+  })();
+  syncing = task;
+  try { return await task; } finally { if (syncing === task) syncing = null; }
+}
+function stockConflict() { return Object.assign(new Error('تغيّر السجل أو تعارض مع نسخة أخرى. لم يُحفظ. أغلق الخانة وافتحها بعد المزامنة.'), { stockConflict: true }); }
+function stockSaveError(err) {
+  if (err.stockConflict || err.status == null) return err.message && (err.stockConflict || /^(لا يوجد اتصال|لم تعد)/.test(err.message)) ? err.message : 'لم يتأكد الحفظ. تحقق من الاتصال وحدّث الشاشة قبل المحاولة.';
+  return err.status === 403 ? 'قاعدة البيانات لم تسمح بالحفظ. راجع صلاحية الحساب.' : 'لم يتأكد الحفظ. حدّث الشاشة قبل المحاولة.';
+}
+function setStockBusy(on) {
+  cellBusy = on; for (const id of ['#dispStockSave','#dispStockCancel','#dispStockAmount','#dispStockLow']) $(id).disabled = on;
+  $('#dispStockConfirm').disabled = on || !canEditDisplayStock(editBank);
+}
+$('#dispEditStock').addEventListener('click', () => {
+  if (!displayStockUser() || cellBusy) return;
+  editMode = !editMode; redrawDisplay();
+});
+$('#dispStockBank').addEventListener('change', e => {
+  if (isListAdmin() && canEditDisplayStock(e.target.value)) { editBank = e.target.value; localStorage.setItem(PFX + 'adminBank', editBank); renderInstitution(); renderAll(); }
+});
+$('#dispStockCancel').addEventListener('click', () => $('#dispStockEditor').close());
+$('#dispStockEditor').addEventListener('cancel', e => { if (cellBusy) e.preventDefault(); });
+$('#dispStockEditor').addEventListener('close', () => {
+  const c = cellEdit; cellEdit = null;
+  if (!c) return;
+  if (c.trigger.isConnected) c.trigger.focus();
+  else {
+    const next = [...$$('#dispBox .disp-stock-cell')].find(btn => btn.dataset.group === c.blood && btn.dataset.product === c.product && btn.closest('[data-bank]').dataset.bank === c.bank);
+    if (next) next.focus(); else if (!$('#dispEditStock').hidden) $('#dispEditStock').focus();
+  }
+});
+$('#dispStockForm').addEventListener('submit', async e => {
+  e.preventDefault(); const ctx = cellEdit, status = $('#dispStockStatus');
+  if (!ctx || cellBusy) return;
+  const qty = stockNumber($('#dispStockAmount').value), rawLow = $('#dispStockLow').value.trim();
+  const low = rawLow === '' ? (ctx.base ? ctx.base[8] || '' : '') : Number(rawLow) >= 0 ? rawLow : null;
+  if (qty === null || low === null) { status.textContent = qty === null ? 'أدخل عدداً صحيحاً من 0 إلى 100000.' : 'حد النفاذ غير صحيح'; if (qty === null) $('#dispStockAmount').focus(); else { $('#dispStockThreshold').open = true; $('#dispStockLow').focus(); } return; }
+  if (ctx.base && Number(ctx.base[7]) === qty && String(ctx.base[8] || '') === String(low)) { $('#dispStockEditor').close(); return; }
+  setStockBusy(true); status.textContent = 'جارٍ الحفظ…';
+  try {
+    await commitDisplayStock(ctx, qty, String(low), false);
+    $('#dispStockEditor').close(); toast('تم حفظ الرصيد: ' + qty);
+  } catch (err) {
+    status.textContent = stockSaveError(err);
+    if (err.stockConflict) doSync(true, true).catch(() => {});
+  } finally { setStockBusy(false); }
+});
+$('#dispStockConfirm').addEventListener('click', async () => {
+  const a = displayStockUser(), bank = editBank;
+  if (!a || !canEditDisplayStock(bank) || cellBusy) return;
+  const cell = localStockCell(bank, MARK, MARK);
+  if (cell.blocked) { toast('انتظر المزامنة قبل تأكيد التحديث.'); return; }
+  setStockBusy(true);
+  try { await commitDisplayStock({ bank, blood: MARK, product: MARK, uid: a.uid, ...cell }, 0, '', true); toast('تم تأكيد تحديث اليوم'); }
+  catch (err) { toast(stockSaveError(err)); if (err.stockConflict) doSync(true, true).catch(() => {}); }
+  finally { setStockBusy(false); }
+});
+
 function renderDisplay() {
   const box = $('#dispBox'); if (!box) return;
-  const sb = bankData(), banks = Object.keys(sb).sort((a, b) => a.localeCompare(b, 'ar'));
+  const sb = bankData(), own = displayStockUser();
+  if (own && own.role !== 'admin' && !sb[own.inst.b]) sb[own.inst.b] = { cells: {}, last: '' };
+  const banks = Object.keys(sb).sort((a, b) => a.localeCompare(b, 'ar'));
   const vis = visibleBanks(banks);
   let sel = localStorage.getItem(DISP_KEY) || '__all__'; if (sel !== '__all__' && !vis.includes(sel)) sel = '__all__';
   // change detection for «يوجد تحديث»
@@ -2891,14 +3220,15 @@ function renderDisplay() {
     if (dl) dl.style.display = (tv && vw !== 'min') ? '' : 'none'; const vl = vs && vs.closest('label'); if (vl) vl.style.display = tv ? '' : 'none'; }
   const ms = $('#dispMode'); if (ms && document.activeElement !== ms) ms.innerHTML = '<option value="">افتراضي الإدارة (' + esc(modeName(defMode())) + ')</option>' + DISP_MODES.map(m => '<option value="' + m[0] + '"' + (localStorage.getItem(MODE_KEY) === m[0] ? ' selected' : '') + '>' + m[1] + '</option>').join('');
   const am = $('#dispAdminMode'); if (am) am.style.display = (syncSignedIn() && can('dispmode')) ? '' : 'none';
-  renderDisplayNotes(sb, sel);
-  const show = sel === '__all__' ? vis : [sel];
+  updateDisplayEditor(banks);
+  renderDisplayNotes(sb, editMode ? '__all__' : sel);
+  const show = editMode ? (editBank ? [editBank] : []) : sel === '__all__' ? vis : [sel];
   const top = box.getBoundingClientRect().top; const H = Math.max(220, window.innerHeight - Math.max(0, top) - 6), W = box.clientWidth || window.innerWidth;
   box.style.height = H + 'px';
-  const L = layoutFor(show.length, effMode(), sb, show, W - 4, H - 4);
+  const L = layoutFor(show.length, editMode ? 'full' : effMode(), sb, show, W - 4, H - 4);
   const h = '<section class="dsp-banks ' + L.mode + '" style="--fs:' + L.fs.toFixed(1) + 'px;grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(show.length / L.cols) + ',minmax(0,1fr))">' + (show.length ? show.map(b => {
     const f = freshness(sb[b].last), fl = dispFlash.has(b);
-    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"' + wmStyle(b) + '><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(b) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode) + '</article>';
+    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"' + wmStyle(b) + '><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(b) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode, canEditDisplayStock(b) ? b : '') + '</article>';
   }).join('') : '<p class="dim big">لا توجد مصارف لهذا العرض.</p>') + '</section>';
   if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   const t = $('#dispTime'); if (t) t.textContent = 'تحديث الشاشة: ' + nowTime();
@@ -2931,19 +3261,26 @@ dispPanel.addEventListener('click', e => {
     else if (k === 'req') showRequestsDialog();
     else if (k === 'upd') { dispChanged.forEach(b => dispFlash.add(b)); const ch = Array.from(dispChanged); dispChanged.clear(); redrawDisplay(); setTimeout(() => { ch.forEach(b => dispFlash.delete(b)); redrawDisplay(); }, 8000); }
     return; }
-  if (e.target.closest('#dispMenu, #dispMenuBtn')) return;
+  const cell = e.target.closest('.disp-stock-cell');
+  if (cell) { const bank = cell.closest('.bk[data-bank]'); if (bank) openDisplayStock(bank.dataset.bank, cell.dataset.group, cell.dataset.product, cell); return; }
+  if (e.target.closest('#dispMenu, #dispMenuBtn, #dispEditStock, #dispStockTools')) return;
   const card = e.target.closest('.bk[data-bank]');
   if (card && (localStorage.getItem(DISP_KEY) || '__all__') === '__all__') { localStorage.setItem(DISP_KEY, card.dataset.bank); redrawDisplay(); return; }
   document.body.classList.toggle('menu-open');
 });
 $('#dispMenuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
-$('#dispHome').addEventListener('click', () => switchTab('entry'));
 let fsAsked = false;
-dispPanel.addEventListener('pointerdown', () => { if (fsAsked || !document.body.classList.contains('on-display')) return; fsAsked = true; const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); }, { passive: true });
+dispPanel.addEventListener('pointerdown', e => { if (fsAsked || e.target.closest('button, select, label') || !document.body.classList.contains('on-display')) return; fsAsked = true; const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); }, { passive: true });
 document.addEventListener('fullscreenchange', () => { setTimeout(() => { try { redrawDisplay(); } catch (e) {} }, 200); });
 const _sw = switchTab;
-switchTab = function (name) { document.body.classList.remove('menu-open'); fsAsked = false; _sw(name); if (name === 'display') setTimeout(() => { try { redrawDisplay(); } catch (e) {} }, 50); };
+switchTab = function (name) { if (!window.OFFLINE_MODE && name === 'entry') name = 'display'; document.body.classList.remove('menu-open'); fsAsked = false; _sw(name); if (name === 'display') setTimeout(() => { try { redrawDisplay(); } catch (e) {} }, 50); };
 $$('.tab').forEach(b => b.addEventListener('click', () => document.body.classList.remove('menu-open')));
+const firstTab = window.OFFLINE_MODE ? 'entry' : 'display';
+let lastTab = firstTab;
+try { const saved = localStorage.getItem(PFX + 'lastTab.v1');
+  if (saved !== 'entry' && [...$$('.tab')].some(b => b.dataset.tab === saved) && document.getElementById('tab-' + saved)) lastTab = saved;
+} catch (e) {}
+switchTab(lastTab);
 
 // ---------- live signals (Realtime Database) ----------
 let rtStarted = false, rtTimer = null, rtLastSync = 0;
@@ -3273,21 +3610,9 @@ function offPendingRows() {
   if (!tab || !window.FB) return;
   const login = $('#btnSignIn') && $('#btnSignIn').closest('.io-box');
 
-  const reg = document.createElement('div');
-  reg.className = 'io-box'; reg.id = 'fbRegBox';
-  reg.innerHTML = '<h3>🆕 حساب جديد (أول مرة)</h3>' +
-    '<p>اكتب اسمك واختر اسم مستخدم وكلمة مرور. بعد التسجيل ينتظر حسابك موافقة المدير، ثم تسجّل الدخول.</p>' +
-    '<label>الاسم الكامل <input type="text" id="regName" autocomplete="name"></label>' +
-    '<label>اسم المستخدم (إنكليزي صغير وأرقام) <input type="text" id="regUser" autocomplete="username" dir="ltr" style="text-align:left"></label>' +
-    '<label>كلمة المرور (8 أحرف على الأقل) <input type="password" id="regPass" autocomplete="new-password" dir="ltr" style="text-align:left"></label>' +
-    '<label>اسم المصرف (مستشفاك / مصرفك) <input type="text" id="regBank" autocomplete="off"></label>' +
-    '<label>كود الدعوة (يعطيك اياه المدير) <input type="text" id="regInvite" autocomplete="off" dir="ltr" style="text-align:left"></label>' +
-    '<div class="actions"><button id="btnRegister" class="primary">✅ إنشاء الحساب</button></div><div id="regResult"></div>';
-  if (login) login.after(reg); else tab.appendChild(reg);
-
   const adm = document.createElement('div');
   adm.className = 'io-box'; adm.id = 'fbAdminBox'; adm.style.display = 'none';
-  adm.innerHTML = '<h3>👥 المستخدمون (المدير فقط)</h3><p>وافق على الحسابات الجديدة الموظف الجديد يُسجَّل تلقائياً بقراءة وكتابة (مدخل). الدور الآخر: مدير.</p>' +
+  adm.innerHTML = '<h3>👥 المستخدمون (المدير فقط)</h3><p>راجع طلبات الانضمام، وحدد المصرف والصلاحيات قبل التفعيل. إيقاف الدخول لا يحذف السجلات أو سجل التعديلات.</p>' +
     '<div id="staffNew" class="io-box"><h3>➕ إنشاء حساب موظف</h3><p class="hint">تسوي الحساب وتعطيه اسم المستخدم وكلمة المرور. يدخل مباشرة بدون موافقة، وبالصلاحيات اللي تختارها، وبالمصرف المحدد. تكدر تعدّل صلاحياته بعدين من القائمة تحت.</p>' +
     '<label>الاسم الكامل <input id="nsName" autocomplete="off"></label>' +
     '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
@@ -3298,19 +3623,7 @@ function offPendingRows() {
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
     '<h3 style="margin-top:16px">🔐 كود الدعوة للتسجيل</h3><p>بدون كود: أي واحد يقدر يسجل حساب (وينتظر موافقتك). مع كود: لازم يكتب الكود الصحيح حتى ينشأ حسابه. اترك الحقل فارغاً واحفظ لإلغاء الكود.</p>' +
     '<div class="actions"><input type="text" id="inviteCode" dir="ltr" placeholder="مثال: Dm-2026-xyz" style="text-align:left"><button id="btnSaveInvite" class="primary">💾 حفظ الكود</button></div><p id="inviteMsg" class="hint"></p>';
-  reg.after(adm);
-
-  $('#btnRegister').addEventListener('click', async () => {
-    const out = $('#regResult'), btn = $('#btnRegister');
-    if (!window.FB.configured()) { out.textContent = 'النظام غير مهيأ بعد.'; return; }
-    btn.disabled = true; out.textContent = 'جارٍ إنشاء الحساب…';
-    try {
-      await window.FB.signUp($('#regUser').value, $('#regPass').value, $('#regName').value, $('#regInvite').value, $('#regBank').value);
-      out.textContent = 'تم إنشاء الحساب. انتظر موافقة المدير ثم سجّل الدخول من الأعلى باسم المستخدم وكلمة المرور.';
-      $('#regPass').value = '';
-    } catch (e) { out.textContent = 'تعذّر إنشاء الحساب: ' + (e.message || ''); }
-    finally { btn.disabled = false; }
-  });
+  if (login) login.after(adm); else tab.appendChild(adm);
 
   window.__refreshStaffBanks = () => { const w = $('#nsBankW'); if (w) { const cur = ($('#nsBank') || {}).value || ((treeBanks()[0] || {}).n) || ''; w.innerHTML = treeBankSelectHtml('', cur, 'nsBank'); } };
   window.__refreshStaffBanks();
@@ -3323,19 +3636,17 @@ function offPendingRows() {
       try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active && !u.off).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
       const PL = [['stock', 'تعديل رصيد مصرفه'], ['reqcreate', 'إنشاء طلب'], ['reqrespond', 'الرد على طلبات المصارف'], ['lists', 'تعديل القوائم والهيكل والشعار'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين (تفعيل وتعطيل)'], ['dispmode', 'تغيير العرض الافتراضي'], ['editany', 'تعديل بيانات أي مصرف'], ['release', 'إصدار التحديث']];
-      const DEF = { entry: ['stock', 'import', 'export'], viewer: ['export'] };
-      const viewers = list.filter(u => u.role === 'viewer');
-      box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
-        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" data-off="' + (u.off ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
+      const DEF = PERM_DEFAULT;
+      const manageable = me.status === 'signed_in' && (meAdmin || can('users'));
+      box.innerHTML = list.map(u =>
+        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-role="' + esc(u.role) + '" data-active="' + (u.active ? '1' : '0') + '" data-off="' + (u.off ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
         '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
         '<div class="hint" style="margin:4px 0">' + ((u.reqdept || u.reqbank) ? 'طلب التسجيل: ' + esc([u.reqmin, u.reqdept, u.reqbank].filter(Boolean).join(' › ')) : '') + '</div><label style="display:block;margin:6px 0">المصرف ' + treeBankSelectHtml('uBank', u.bank || u.reqbank || '') + '</label>' +
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : (u.off ? '⛔ معطّل' : '⏳ بانتظار الموافقة')) + '</div>' +
-        '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
+        '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="viewer"' + (u.role === 'viewer' ? ' selected' : '') + '>عرض فقط</option><option value="entry"' + (u.role === 'entry' ? ' selected' : '') + '>موظف</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
-        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : (u.off ? 'إعادة التفعيل' : 'موافقة وتفعيل')) + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
-      const bv = $('#btnViewersToEntry');
-      if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry', 'stock,request,lists,import,export'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
+        (manageable && u.uid !== me.uid && (meAdmin || u.role !== 'admin') ? '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'إيقاف الدخول' : (u.off ? 'إعادة التفعيل' : 'موافقة وتفعيل')) + '</button> ' + (meAdmin ? '<button class="uRoleSave">حفظ الصلاحيات</button>' : '') + '</div>' : '') + '</div>').join('');
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
@@ -3361,31 +3672,43 @@ function offPendingRows() {
   $('#fbUsers').addEventListener('click', async ev => {
     const tr = ev.target.closest('.uCard'); if (!tr) return;
     if (ev.target.classList.contains('uViewOnly')) { tr.querySelectorAll('.uPerm').forEach(c => { c.checked = ['export'].includes(c.dataset.p); }); return; }
-    const uid = tr.dataset.uid, role = tr.querySelector('.uRole').value;
-    const st = window.FB.state();
+    const uid = tr.dataset.uid, st = FB.state(), admin = st.role === 'admin';
+    if (st.status !== 'signed_in' || (!admin && !can('users')) || uid === st.uid || (!admin && tr.dataset.role === 'admin')) return;
+    const role = admin ? tr.querySelector('.uRole').value : tr.dataset.role;
     const pbox = tr.querySelector('.uPerms');
-    const perms = pbox ? [...pbox.querySelectorAll('.uPerm:checked')].map(c => c.dataset.p).join(',') : undefined;
+    const perms = admin && role !== 'admin' && pbox ? [...pbox.querySelectorAll('.uPerm:checked')].map(c => c.dataset.p).join(',') : undefined;
+    const acting = ev.target;
+    if (!acting.matches('.uSave,.uRoleSave') || (acting.matches('.uRoleSave') && !admin) || acting.disabled) return;
+    const display = ((tr.querySelector('div[style*="font-weight:700"]') || {}).textContent || uid);
+    const bk = tr.querySelector('.uBank').value.trim();
+    const active = tr.dataset.active === '1', removes = acting.matches('.uSave') && acting.dataset.act === 'off';
+    if (!removes && !bk && role !== 'admin') { alert('اختر المصرف قبل الحفظ'); return; }
+    if (removes && !confirm('إيقاف دخول «' + display + '»؟ سجلّه وتعديلاته السابقة تبقى محفوظة.')) return;
+    acting.disabled = true;
     try {
-      if (ev.target.classList.contains('uSave')) {
-        const turnOn = ev.target.dataset.act === 'on';
-        if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
-        const bk = tr.querySelector('.uBank').value.trim(); if (turnOn && !bk && role !== 'admin') { alert('اختر المصرف قبل الموافقة'); return; }
-        await window.FB.setUser(uid, turnOn, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined, !turnOn);
-        try { auditLog(turnOn ? 'تفعيل حساب' : 'تعطيل حساب', ((tr.querySelector('div[style*="font-weight:700"]') || {}).textContent || uid) + (bk ? ' • ' + bk : '')); } catch (e2) {}
-      } else if (ev.target.classList.contains('uRoleSave')) {
-        const active = tr.dataset.active === '1';
-        if (uid === st.uid && role !== 'admin') { alert('لا يمكنك إزالة دور المدير عن نفسك'); return; }
-        const bk2 = tr.querySelector('.uBank').value.trim();
-        await window.FB.setUser(uid, active, role, perms, bk2 ? { d: deptOfBank(bk2), b: bk2 } : undefined, tr.dataset.off === '1');
-      } else return;
+      if (removes) {
+        await FB.setUser(uid, false, tr.dataset.role, undefined, undefined, true);
+        auditLog('إيقاف دخول حساب', display);
+      } else if (acting.matches('.uSave')) {
+        await FB.setUser(uid, true, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined, false);
+        auditLog('موافقة وتفعيل حساب', display + (bk ? ' • ' + bk : ''));
+      } else {
+        await FB.setUser(uid, active, role, perms, bk ? { d: deptOfBank(bk), b: bk } : undefined, tr.dataset.off === '1');
+        auditLog('تعديل صلاحيات مستخدم', display);
+      }
+      syncAudit().catch(() => {});
       renderUsers();
-    } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); }
+    } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } finally { acting.disabled = false; }
   });
 
   function setBanner(n) {
     const bn = document.getElementById('joinBanner'); if (!bn) return;
     bn.textContent = n ? '🔔 يوجد ' + n + ' طلب انضمام بانتظار موافقتك — اضغط هنا للمراجعة' : '';
     bn.style.display = n ? '' : 'none';
+    document.body.classList.toggle('has-join-banner', !!n);
+    const size = () => document.body.style.setProperty('--join-offset', (bn.offsetHeight || 0) + 'px'); size();
+    if (!bn.sizeWatch && typeof ResizeObserver !== 'undefined') { bn.sizeWatch = new ResizeObserver(size); bn.sizeWatch.observe(bn); }
+    if (typeof redrawDisplay === 'function') redrawDisplay();
   }
   function openJoinList() { try { switchTab('sync'); } catch (e) {} setTimeout(async () => { try { await renderUsers(); const b = $('#fbAdminBox'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = $('#fbUsers .uCard'); if (c) { c.style.outline = '3px solid #b91c1c'; setTimeout(() => { c.style.outline = ''; }, 3000); } } } catch (e) {} }, 350); }
   (function () { const bn = document.getElementById('joinBanner'); if (bn) bn.addEventListener('click', openJoinList); })();
@@ -3406,7 +3729,6 @@ function offPendingRows() {
   function sync() {
     const st = window.FB.state();
     updateJoinBadge();
-    reg.style.display = 'none';
     const isAdmin = st.status === 'signed_in' && (st.role === 'admin' || (typeof can === 'function' && can('users')));
     const inv = adm.querySelectorAll('h3')[1]; const full = st.role === 'admin';
     adm.querySelectorAll('h3:nth-of-type(2), h3:nth-of-type(2) ~ *').forEach(e => { e.style.display = full ? '' : 'none'; });
@@ -3421,76 +3743,128 @@ function offPendingRows() {
 
 
 </script>
-<script>(function(){
- if(!window.FB||!window.FB.configured())return;
- var $=function(s){return document.querySelector(s)};
- var g=document.createElement('div');
- g.id='fbGate';
- g.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;display:none;overflow:auto;direction:rtl;font-family:Tajawal,sans-serif');
- g.innerHTML='<div style="max-width:420px;margin:0 auto;padding:24px 16px">'+
- '<div style="background:#fff;border-radius:16px;padding:20px">'+
- '<div style="text-align:center"><img id="gLogo" alt="" style="display:none;max-height:90px;max-width:160px;margin:0 auto 6px;border-radius:10px"></div><h2 id="gTitle" style="margin:0 0 12px;color:#166534;text-align:center">شبكة الدم</h2>'+
- '<div id="gLogin"><h3 style="margin:0 0 8px">تسجيل الدخول</h3>'+
- '<input id="gUser" placeholder="اسم المستخدم" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<input id="gPass" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<button id="gBtnLogin" style="width:100%;padding:13px;margin-top:8px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">دخول</button>'+
- '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToReg" style="color:#1d4ed8">ما عندي حساب، انشاء حساب جديد</a></p>'+
- '<p style="text-align:center;margin:8px 0 0"><a href="#" id="gForgot" style="color:#1d4ed8">نسيت كلمة المرور؟</a></p>'+
- '<div id="gForgotBox" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.7">'+
- 'كلمات المرور لا تُسترجع بالبريد لأن الحسابات بدون بريد حقيقي. الحل: اضغط «انشاء حساب جديد» باسم مستخدم جديد وكلمة مرور جديدة، واطلب من المدير كود الدعوة والموافقة على الحساب. بياناتك ما تتأثر لأنها مشتركة. المدير يعطّل الحساب القديم من «المستخدمون». اذا المدير هو الذي نسي: يدخل مالك المشروع على Firebase Console ثم Authentication ثم Users ويضيف مستخدماً جديداً او يرجعني للمساعدة.</div></div>'+
- '<div id="gReg" style="display:none"><h3 style="margin:0 0 8px">حساب جديد</h3>'+
- '<input id="rName" placeholder="الاسم الكامل" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<input id="rUser" placeholder="اسم المستخدم (انكليزي صغير واراقم)" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<input id="rPass" type="password" placeholder="كلمة المرور (8 احرف على الاقل)" dir="ltr" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<div id="rTree"><select id="rMin" aria-label="الوزارة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rDept" aria-label="دائرة الصحة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rBank" aria-label="المصرف" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select></div><p id="rTreeNote" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"></p>'+
- '<input id="rInvite" placeholder="كود الدعوة (يعطيك اياه المدير)" dir="ltr" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<button id="gBtnReg" style="width:100%;padding:13px;margin-top:8px;background:#166534;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">انشاء الحساب</button>'+
- '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToLogin" style="color:#1d4ed8">رجوع لتسجيل الدخول</a></p></div>'+
- '<p id="gMsg" style="text-align:center;color:#b91c1c;min-height:22px;margin:12px 0 0"></p></div></div>';
+<script>(function () {
+ 'use strict';
+ if (!window.FB || !FB.configured()) return;
+ const g = document.createElement('div');
+ g.id = 'fbGate';
+ g.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;display:none;overflow:auto;direction:rtl');
+ g.innerHTML = `<div class="gate-wrap"><div class="gate-card">
+  <div class="gate-brand"><img id="gLogo" alt="" hidden><h2 id="gTitle">شبكة الدم</h2></div>
+  <form id="gLogin" aria-labelledby="gLoginTitle">
+    <h3 id="gLoginTitle">تسجيل الدخول</h3>
+    <div class="gate-fields">
+      <label>اسم المستخدم<input id="gUser" dir="ltr" autocomplete="username" required></label>
+      <label>كلمة المرور<input id="gPass" type="password" autocomplete="current-password" required></label>
+    </div>
+    <button type="submit" id="gBtnLogin" class="primary">دخول</button>
+    <p id="gLoginMsg" class="gate-msg" role="status"></p>
+    <details id="gForgot"><summary>نسيت كلمة المرور؟</summary><p>كلمات المرور لا تُسترجع بالبريد. راجع المدير حتى يساعدك بالدخول إلى حسابك.</p></details>
+  </form>
+  <form id="gReg" aria-labelledby="gRegTitle">
+    <h3 id="gRegTitle">طلب حساب جديد</h3>
+    <p class="hint">اختر المؤسسة التي تعمل بها. المدير يراجع الطلب ويحدد الصلاحيات.</p>
+    <div class="gate-fields">
+      <label>الاسم الكامل<input id="rName" autocomplete="name" required></label>
+      <label>اسم المستخدم<input id="rUser" dir="ltr" autocapitalize="none" autocomplete="off" required></label>
+      <label>كلمة المرور<input id="rPass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>كود الدعوة<input id="rInvite" autocomplete="off"></label>
+    </div>
+    <fieldset id="rTree" hidden><legend>بيانات المؤسسة</legend><div class="gate-fields">
+      <label>الوزارة<select id="rMin"></select></label>
+      <label>دائرة الصحة<select id="rDept"></select></label>
+      <label>مصرف الدم<select id="rBank"></select></label>
+    </div></fieldset>
+    <p id="rTreeNote" class="hint" aria-live="polite"></p>
+    <button type="submit" id="gBtnReg" class="primary" disabled>إرسال طلب الحساب</button>
+    <p id="gRegMsg" class="gate-msg" role="status"></p>
+  </form>
+ </div></div>`;
  document.body.appendChild(g);
- var msg=function(t,ok){var m=$('#gMsg');m.style.color=ok?'#166534':'#b91c1c';m.textContent=t||''};
- var tm=null;
- function closeDlgs(){try{institutionDialogRequired=false}catch(e){}var ds=document.querySelectorAll('dialog[open]');for(var i=0;i<ds.length;i++){try{ds[i].close()}catch(e){ds[i].removeAttribute('open')}}}
- function show(){g.style.display='block';document.body.style.overflow='hidden';closeDlgs();if(!tm)tm=setInterval(closeDlgs,250)}
- function hide(){g.style.display='none';document.body.style.overflow='';if(tm){clearInterval(tm);tm=null}
-  try{if(typeof institutionComplete==='function'&&!institutionComplete())openInstitutionDialog(true)}catch(e){}}
- function check(){if(window.FB.state().status==='signed_in')hide();else show()}
- var TR=null,treeOk=false;
- function fillSel(id,arr,keep){var s=$(id);s.innerHTML=arr.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'">'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');s.selectedIndex=-1;if(keep)s.value=keep;}
- function showBrand(t){try{var n=(t&&t.a)||localStorage.getItem('bloodNet.appnameT');if(n){$('#gTitle').textContent=n;document.title=n}var lg=t&&t.g;if(lg){var im=$('#gLogo');im.src=lg;im.style.display=''}}catch(e){}}
- function onMin(){var m=$('#rMin').value;var ds=(TR&&TR.d||[]).filter(function(d){return d.b&&d.b.length}).map(function(d){return d.n});fillSel('#rDept',ds);fillSel('#rBank',[]);}
- function onDept(){var dn=$('#rDept').value;var d=(TR.d||[]).filter(function(x){return x.n===dn})[0];fillSel('#rBank',d?d.b.map(function(b){return b.n}):[]);var s=$('#rBank');if(s.options.length===1){s.selectedIndex=0}}
- async function loadTreeGate(){
-  var n=$('#rTreeNote');
-  try{TR=await window.FB.getTree();}catch(e){TR=null;treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='تعذّر تحميل قوائم الوزارة والدوائر والمصارف. تأكد من الإنترنت ثم أعد فتح الصفحة.';return}
-  showBrand(TR);
-  var has=TR&&TR.d&&TR.d.some(function(d){return d.b&&d.b.length});
-  if(!has){treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='لم يُجهَّز هيكل الوزارة والدوائر والمصارف بعد. إذا كنت أول مدير: أنشئ حسابك الآن، ثم فعّله من لوحة Firebase (الخطوات عند من سلّمك التطبيق) وأضف الهيكل من تبويب القوائم.';return}
-  treeOk=true;n.style.display='none';$('#rTree').style.display='';fillSel('#rMin',[TR.m||'الوزارة']);$('#rMin').selectedIndex=0;onMin();
+ const q = id => document.getElementById(id);
+ let closeTimer = null, treeState = 'loading', treeLoad = 0, TR = null, busy = false;
+ function msg(id, text, ok = false) { const m = q(id); m.textContent = text; m.classList.toggle('ok', ok); }
+ function closeDlgs() { institutionDialogRequired = false; document.querySelectorAll('dialog[open]').forEach(d => d.close()); }
+ function fill(id, values, keep = '') {
+   const el = q(id); el.replaceChildren(...values.map(([key, label]) => new Option(label, key)));
+   el.selectedIndex = values.length === 1 ? 0 : -1;
+   if (keep && values.some(v => v[0] === keep)) el.value = keep;
  }
- $('#rMin').onchange=onMin;$('#rDept').onchange=onDept;
- try{window.FB.getTree().then(function(t){showBrand(t)}).catch(function(){})}catch(e){}
- try{var an=localStorage.getItem('bloodNet.appnameT');if(an){$('#gTitle').textContent=an;document.title=an}}catch(e){}
- $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('');loadTreeGate()};
- $('#gForgot').onclick=function(e){e.preventDefault();var b=$('#gForgotBox');b.style.display=b.style.display==='none'?'':'none'};
- $('#gToLogin').onclick=function(e){e.preventDefault();$('#gReg').style.display='none';$('#gLogin').style.display='';msg('')};
- $('#gBtnLogin').onclick=async function(){
-  var b=this;b.disabled=true;msg('جارٍ الدخول...',true);
-  try{await window.FB.signIn($('#gUser').value,$('#gPass').value);$('#gPass').value='';msg('');hide();
-   try{window.refreshSyncUI()}catch(e){} try{doSync(true).catch(function(){})}catch(e){}
-  }catch(e){msg(e.message||'تعذر الدخول')}finally{b.disabled=false}};
- $('#gBtnReg').onclick=async function(){
-  var b=this;b.disabled=true;msg('جارٍ انشاء الحساب...',true);
-  try{if(treeOk&&(!$('#rMin').value||!$('#rDept').value||!$('#rBank').value))throw new Error('اختر الوزارة ودائرة الصحة والمصرف');
-   await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,treeOk?$('#rBank').value:'',{min:treeOk?$('#rMin').value:'',dept:treeOk?$('#rDept').value:'',noTree:!treeOk});
-   $('#gUser').value=$('#rUser').value;$('#rPass').value='';$('#rInvite').value='';$('#gReg').style.display='none';$('#gLogin').style.display='';
-   msg('تم انشاء الحساب. انتظر موافقة المدير ثم سجل الدخول.',true);
-  }catch(e){msg(e.message||'تعذر انشاء الحساب')}finally{b.disabled=false}};
- var so=$('#btnSignOut'); if(so)so.addEventListener('click',function(){setTimeout(check,50)});
- window.addEventListener('fb-signed-out',function(){check();msg('تم قطع الدخول: الحساب معطل او ما عنده صلاحية. سجل الدخول من جديد او راجع المدير.')});
+ function banks(keep) {
+   const dep = (TR && TR.d || []).find(d => d.n === q('rDept').value);
+   const opts = dep ? dep.b : [];
+   fill('rBank', opts.map(b => [b.n, b.n + (b.t === 's' ? ' (فرعي)' : b.t === 'r' ? ' (رئيسي)' : '')]), keep);
+ }
+ async function loadGateTree() {
+   const load = ++treeLoad, note = q('rTreeNote'); treeState = 'loading';
+   q('gBtnReg').disabled = true; note.textContent = 'جارٍ تحميل بيانات المؤسسة…';
+   const prevDept = q('rDept').value, prevBank = q('rBank').value;
+   try {
+     const data = await FB.getTree(); if (load !== treeLoad) return;
+     TR = data;
+     if (data && data.a) { q('gTitle').textContent = data.a; document.title = data.a; }
+     const departments = (TR && TR.d || []).filter(d => d.n && Array.isArray(d.b) && d.b.some(b => b.n));
+     const logo = data && data.g;
+     q('gLogo').hidden = !logo; if (logo) q('gLogo').src = logo;
+     if (departments.length) {
+       q('rTree').hidden = false; treeState = 'ready';
+       const ministry = data.m || 'وزارة الصحة';
+       fill('rMin', [[ministry, ministry]]); fill('rDept', departments.map(d => [d.n, d.n]), prevDept);
+       banks(prevBank); note.textContent = '';
+     } else {
+       q('rTree').hidden = true; treeState = 'empty';
+       note.textContent = 'هيكل المؤسسة غير مهيّأ. إذا كنت أول مدير، أرسل طلب الحساب ثم أكمل تهيئة المؤسسة بعد التفعيل.';
+     }
+     q('gBtnReg').disabled = busy;
+   } catch (err) {
+     if (load !== treeLoad) return;
+     treeState = 'error'; q('rTree').hidden = true;
+     note.textContent = 'تعذّر تحميل قوائم المؤسسة. تحقّق من الاتصال وأعد فتح الصفحة.';
+   }
+ }
+ function show() {
+   g.style.display = 'block'; document.body.style.overflow = 'hidden'; closeDlgs();
+   if (!closeTimer) closeTimer = setInterval(closeDlgs, 250);
+   loadGateTree();
+ }
+ function hide() {
+   g.style.display = 'none'; document.body.style.overflow = '';
+   if (closeTimer) { clearInterval(closeTimer); closeTimer = null; }
+ }
+ function check() { if (FB.state().status === 'signed_in') hide(); else show(); }
+ function setBusy(on) {
+   busy = on; q('gBtnLogin').disabled = on; q('gBtnReg').disabled = on || !['ready','empty'].includes(treeState);
+ }
+ q('rDept').addEventListener('change', () => { banks(''); if (q('rBank').options.length > 1) q('rBank').focus(); });
+ try { const appName = localStorage.getItem('bloodNet.appnameT'); if (appName) { q('gTitle').textContent = appName; document.title = appName; } } catch (e) {}
+ q('gLogin').addEventListener('submit', async e => {
+   e.preventDefault(); if (busy) return;
+   setBusy(true); msg('gLoginMsg', 'جارٍ الدخول…', true);
+   try {
+     await FB.signIn(q('gUser').value, q('gPass').value);
+     q('gPass').value = ''; q('rPass').value = ''; msg('gLoginMsg', ''); msg('gRegMsg', ''); hide();
+     try { applyPerms(); refreshSyncUI(); } catch (err) {}
+     doSync(true).catch(() => {});
+   } catch (err) { msg('gLoginMsg', err.message || 'تعذّر الدخول'); }
+   finally { setBusy(false); }
+ });
+ q('gReg').addEventListener('submit', async e => {
+   e.preventDefault(); if (busy || !['ready','empty'].includes(treeState)) return;
+   const min = q('rMin').value, dept = q('rDept').value, bank = q('rBank').value;
+   if (treeState === 'ready' && (!min || !dept || !bank)) { msg('gRegMsg', 'اختر الوزارة ودائرة الصحة ومصرف الدم.'); (dept ? q('rBank') : q('rDept')).focus(); return; }
+   setBusy(true); msg('gRegMsg', 'جارٍ إرسال الطلب…', true);
+   try {
+     await FB.signUp(q('rUser').value, q('rPass').value, q('rName').value, q('rInvite').value, treeState === 'ready' ? bank : '', { min, dept, noTree: treeState === 'empty' });
+     q('gUser').value = q('rUser').value; q('rPass').value = ''; q('rInvite').value = '';
+     msg('gLoginMsg', 'تم إرسال طلب الحساب. انتظر موافقة المدير ثم سجّل الدخول.', true); msg('gRegMsg',''); q('gUser').focus();
+     q('gLogin').scrollIntoView({ block:'start' });
+   } catch (err) { msg('gRegMsg', err.message || 'تعذّر إرسال الطلب'); }
+   finally { setBusy(false); }
+ });
+ q('btnSignOut').addEventListener('click', () => setTimeout(check, 50));
+ window.addEventListener('fb-signed-out', () => { check(); msg('gLoginMsg', 'تم قطع الدخول. سجّل الدخول من جديد أو راجع المدير.'); });
  check();
 })();
-
 ;window.addEventListener('load',function(){setTimeout(function(){fetch('blood-network-xlsx.txt?v=3').then(function(r){return r.ok?r.text():''}).then(function(t){if(t.length>1000){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s)}}).catch(function(){})},1200)});
 
 ;window.addEventListener('load',function(){setTimeout(function(){fetch('blood-network-xlsx.txt?v=3').then(function(r){return r.ok?r.text():''}).then(function(t){if(t.length>1000){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s)}}).catch(function(){})},1200)});
