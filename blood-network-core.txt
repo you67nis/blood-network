@@ -226,6 +226,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   button{padding:8px 10px}
 }
 .join-badge{background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;font-size:12px;font-weight:900;min-width:26px;min-height:0;padding:3px 8px;margin:10px 4px 0;cursor:pointer;vertical-align:middle}
+#bnReqBanner{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:#eff6ff;border:1px solid #2563eb;color:#1e3a8a;border-radius:14px;padding:12px 18px;font-size:14px;font-weight:900;box-shadow:0 4px 14px rgba(30,58,138,.3);cursor:pointer;max-width:92vw;text-align:center;line-height:1.7}
 
 .card.dc-green{border-inline-start:8px solid #16a34a;background:#f0fdf4}
 .card.dc-yellow{border-inline-start:8px solid #eab308;background:#fefce8}
@@ -546,7 +547,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
       <p><b>2) المدير:</b> من تبويب «قاعدة البيانات المشتركة» يراجع الطلبات، يكتب أو يصحح اسم المصرف، ويوافق ويحدد الصلاحيات. المصرف يظهر بالشاشة تلقائياً بعد دخول موظفه.</p></div>
       <h3>شاشة العرض</h3><p>تعرض أرصدة كل المصارف حسب الفصيلة ونوع المنتج، وتتحدث تلقائياً. الأخضر متوفر، الأصفر على وشك النفاذ، الأحمر غير متوفر. الطلبات بالأزرق والموافقات بالفيروزي مع اسم المصرف والموظف. اختر مصرفاً واحداً أو «كل المصارف»، وزر «ملء الشاشة» للشاشات الكبيرة. إذا ما حدّث المصرف اليوم يظهر عليه تنبيه.</p>
       <h3>تعديل الرصيد من الشاشة</h3><p>اضغط رقم الخانة في جدول المصرف، واكتب الرصيد الجديد ثم احفظ. الرقم الجديد يحلّ محل الرصيد السابق. اضغط «تعديل الرصيد» لعرض كل الخانات، بما فيها الفارغة، ولتأكيد تحديث اليوم. يتاح التعديل حسب صلاحية الحساب.</p>
-      <h3>الطلبات والموافقات</h3><p>اكتب الفصيلة والمنتج والعدد وأرسل الطلب. موظف من مصرف ثاني يضغط «موافقة»، ويظهر على الشاشة اسم الطالب والموافق تلقائياً من حساباتهم. تقدر تلغي طلبك.</p>
+      <h3>الطلبات والموافقات</h3><p>اكتب الفصيلة والمنتج والعدد وأرسل الطلب. موظف من مصرف ثاني يضغط «موافقة»، ويظهر على الشاشة اسم الطالب والموافق تلقائياً من حساباتهم. تقدر تلغي طلبك. من نفس التبويب فعّل صوت التنبيه وإشعارات الجهاز حتى يوصلك تنبيه بكل طلب جديد، والصفحة مفتوحة أو المتصفح بالخلفية.</p>
       <h3>استيراد وتصدير والقوائم</h3><p>الاستيراد والتصدير من ملفات إكسل لكل سجل. تبويب «القوائم» يضيف قيماً للقوائم المنسدلة.</p>
       <h3>استكشاف الأخطاء</h3><ul><li>الأرقام لا تتحدث: تأكد من الإنترنت ومن تسجيل الدخول.</li><li>لا تظهر ميزة جديدة: «قاعدة البيانات المشتركة» ثم «التحقق من وجود تحديث».</li><li>الرسالة «حسابك غير مربوط بمصرف»: اطلب من المدير تحديد مصرفك.</li></ul>
     </div>
@@ -1167,7 +1168,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-12.0024';
+const BUILD_ID = '2026-12-12.0155';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -2412,7 +2413,12 @@ function buildRequestsTab() {
     '<div class="io-box req-write"><h3>طلب جديد من المصارف الأخرى</h3><div class="filters"><label>فصيلة الدم <input id="rqBlood" data-pick="blood" readonly inputmode="none" placeholder="اضغط للاختيار"></label>' +
     '<label>نوع المنتج <input id="rqProd" data-pick="product" readonly inputmode="none" placeholder="اضغط للاختيار"></label><label>عدد الوحدات <input id="rqQty" data-pick="units" readonly inputmode="none" placeholder="اضغط للاختيار"></label></div>' +
     '<label>ملاحظة (اختياري) <input id="rqNote" type="text" autocomplete="off"></label><div class="actions"><button type="button" id="rqSend" class="primary">📨 إرسال الطلب</button></div>' +
-    '<p class="hint">اسم مصرفك واسمك يُؤخذان تلقائياً من حسابك، ويظهر الطلب على شاشة العرض للجميع.</p></div><div id="rqList"></div>';
+    '<p class="hint">اسم مصرفك واسمك يُؤخذان تلقائياً من حسابك، ويظهر الطلب على شاشة العرض للجميع.</p></div>' +
+    '<div class="io-box"><h3>🔔 تنبيهات الطلبات الجديدة</h3>' +
+    '<p class="hint">صوت مميّز والصفحة مفتوحة، وإشعار جهاز بصوت موبايلك المعتاد والمتصفح بالخلفية. يُفعَّل مرة واحدة على كل جهاز.</p>' +
+    '<div class="actions"><button type="button" id="bnNotifSound">🔊 تفعيل صوت التنبيه</button><button type="button" id="bnNotifPerm">🔔 السماح بإشعارات الجهاز</button><button type="button" id="bnNotifTest">▶️ تجربة التنبيه</button></div>' +
+    '<p class="hint" id="bnNotifState"></p></div><div id="rqList"></div>';
+  try { BN_NOTIFY.bindUi(); } catch (e) {}
   $('#rqSend').addEventListener('click', () => {
     if (!can('reqcreate')) { toast('ما عندك صلاحية إنشاء الطلبات'); return; }
     if (!curBank()) { toast('حسابك غير مربوط بمصرف'); return; }
@@ -2805,6 +2811,113 @@ const helpDialog = $('#helpDialog');
 $('#btnHeaderHelp').addEventListener('click', () => { if (helpDialog && helpDialog.showModal) helpDialog.showModal(); });
 $('#btnCloseHelp').addEventListener('click', () => { if (helpDialog) helpDialog.close(); });
 
+// ---------- new-request alerts: distinctive tone in-page, device notification while the browser is in the background ----------
+// Proven in the notify-test trial on the user's phone. No server push piece yet (deferred by the user);
+// sw.js already has a dormant push handler for when the server sender is added later.
+const BN_NOTIFY = (() => {
+  const SEEN_KEY = PFX + 'reqSeen.v1', SOUND_KEY = PFX + 'reqSound.v1', MAX_AGE = 12 * 3600000;
+  let swReg = null, audioCtx = null;
+  const off = () => !!window.OFFLINE_MODE;
+  function seenLoad() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } }
+  function seenSave(a) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(a.slice(-400))); } catch (e) {} }
+  function swSupported() { return 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'); }
+  function perm() { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
+  function playTone() {
+    try {
+      if (!audioCtx) return false;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime, notes = [880, 1174.66, 1567.98, 1174.66];
+      for (let round = 0; round < 2; round++) for (let i = 0; i < notes.length; i++) {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = notes[i];
+        const start = t0 + round * 0.9 + i * 0.18;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.5, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(start); osc.stop(start + 0.2);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function reqText(r) { return r.bank + ' يطلب ' + r.qty + ' وحدة ' + catalogLabel('product', r.product) + ' فصيلة ' + catalogLabel('blood', r.blood); }
+  function banner(list) {
+    try {
+      let el = document.getElementById('bnReqBanner');
+      if (!el) { el = document.createElement('div'); el.id = 'bnReqBanner'; document.body.appendChild(el); el.addEventListener('click', () => { el.style.display = 'none'; try { showRequestsDialog(); } catch (e) {} }); }
+      el.textContent = list.length === 1 ? '📨 طلب جديد: ' + reqText(list[0]) : '📨 ' + list.length + ' طلبات جديدة — أحدثها: ' + reqText(list[0]);
+      el.style.display = 'block';
+      clearTimeout(el.__t); el.__t = setTimeout(() => { el.style.display = 'none'; }, 9000);
+    } catch (e) {}
+  }
+  function deviceNotify(list) {
+    if (!swReg || perm() !== 'granted') return;
+    const title = 'شبكة الدم — طلب جديد';
+    const body = list.length === 1 ? reqText(list[0]) : list.length + ' طلبات جديدة — أحدثها: ' + reqText(list[0]);
+    try { swReg.showNotification(title, { body: body, tag: 'bn-req-' + list[0].id }).catch(() => {}); } catch (e) {}
+  }
+  function scan() {
+    if (off()) return;
+    const me = curBank(), seen = seenLoad(), set = new Set(seen), now = srvNow().getTime(), fresh = [];
+    requestsView().forEach(v => {
+      const r = v.r;
+      if (set.has(r.id)) return;
+      set.add(r.id); seen.push(r.id);
+      if (r.bank && r.bank === me) return; // no alert for our own bank's request
+      const age = now - new Date(r.cr).getTime();
+      if (!(age >= -300000 && age <= MAX_AGE)) return; // old or undated rows (archive/imports) stay silent
+      fresh.push(r);
+    });
+    seenSave(seen);
+    if (!fresh.length) return;
+    fresh.sort((a, b) => a.cr < b.cr ? 1 : -1);
+    if (document.hidden) deviceNotify(fresh); else { playTone(); banner(fresh); }
+  }
+  function state() {
+    const el = document.getElementById('bnNotifState'); if (!el) return;
+    if (off()) { el.textContent = 'التنبيهات تعمل في التطبيق المتصل، مو بنسخة عدم الاتصال.'; return; }
+    let sT;
+    try { sT = audioCtx ? 'صوت التنبيه مفعّل' : (localStorage.getItem(SOUND_KEY) ? 'صوت التنبيه يتفعّل مع أول لمسة للصفحة' : 'صوت التنبيه غير مفعّل'); } catch (e) { sT = ''; }
+    const p = perm();
+    const pT = p === 'granted' ? 'إشعارات الجهاز مسموحة' : p === 'denied' ? 'إشعارات الجهاز مرفوضة — تفعَّل من إعدادات الموقع بالمتصفح' : p === 'unsupported' ? 'المتصفح لا يدعم إشعارات الجهاز' : 'إشعارات الجهاز غير مفعّلة بعد';
+    const swT = swSupported() ? (swReg ? 'خدمة الإشعارات جاهزة' : 'خدمة الإشعارات تتجهّز…') : 'هذا المتصفح لا يدعم إشعارات الخلفية';
+    el.textContent = sT + ' • ' + pT + ' • ' + swT;
+  }
+  function enableSound(silent) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx.resume().then(() => { try { localStorage.setItem(SOUND_KEY, '1'); } catch (e) {} if (!silent) playTone(); state(); });
+    } catch (e) { toast('المتصفح رفض تشغيل الصوت'); }
+  }
+  function bindUi() {
+    const bS = document.getElementById('bnNotifSound'), bP = document.getElementById('bnNotifPerm'), bT = document.getElementById('bnNotifTest');
+    if (bS) bS.addEventListener('click', () => enableSound(false));
+    if (bP) bP.addEventListener('click', () => {
+      if (perm() === 'unsupported') { toast('هذا المتصفح لا يدعم الإشعارات'); return; }
+      Notification.requestPermission().then(() => state());
+    });
+    if (bT) bT.addEventListener('click', () => {
+      const sample = [{ id: 'test', bank: 'مصرف تجريبي', qty: '2', product: (getList('product')[0] || ''), blood: (getList('blood')[0] || ''), cr: srvNow().toISOString() }];
+      if (!playTone()) toast('فعّل صوت التنبيه أولاً من الزر فوق');
+      banner(sample);
+    });
+    state();
+  }
+  function init() {
+    if (off()) { state(); return; }
+    if (swSupported()) {
+      try {
+        navigator.serviceWorker.register('sw.js').then(reg => { swReg = reg; return navigator.serviceWorker.ready; }).then(reg => { swReg = reg; state(); }).catch(() => state());
+      } catch (e) {}
+    }
+    try { if (localStorage.getItem(SOUND_KEY)) document.addEventListener('pointerdown', () => enableSound(true), { once: true }); } catch (e) {}
+  }
+  return { init, scan, bindUi };
+})();
+// every render re-checks for unseen requests from other banks (sync, realtime ping and the 30s tick all end in renderAll)
+const _renderAllReqAlert = renderAll;
+renderAll = function () { _renderAllReqAlert.apply(null, arguments); try { BN_NOTIFY.scan(); } catch (e) {} };
+
 // ---------- init ----------
 // Only the separately distributed offline tool retains its entry-only workflow.
 if (window.OFFLINE_MODE) {
@@ -2814,6 +2927,7 @@ if (window.OFFLINE_MODE) {
   buildEntryTab();
 }
 buildRequestsTab();
+try { BN_NOTIFY.init(); } catch (e) {}
 renderChoiceControls();
 renderListsUI();
 renderAll();
