@@ -376,6 +376,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .tabs{top:var(--
 html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:calc(var(--join-offset, 42px) + 58px)}
 .uPerms label{display:flex!important;align-items:center;gap:8px;margin:0}.uPerms input.uPerm{width:auto;margin:0}.uPerms .uViewOnly{margin-bottom:6px}
 .list-rename{min-height:28px;padding:1px 6px;margin:0 4px;border-radius:7px;font-size:12px;background:#fff;color:#7f1d1d}
+#fbGate .bn-wide{grid-column:1/-1} #fbGate #bnSignup{margin:14px 0} #fbGate #bnSignup>summary{cursor:pointer;font-weight:700}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -398,6 +399,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
   </div>
   <button id="btnHeaderUpdate" class="header-update">⬆ تحديث التطبيق</button><button id="joinBadge" class="join-badge" type="button" style="display:none" title="طلبات انضمام بانتظار موافقتك"></button>
   <button id="btnHeaderIO" class="header-update">📥📤 استيراد / تصدير</button>
+  <button id="bnExit" type="button" class="header-update">⏻ خروج من البرنامج</button>
   <button id="btnHeaderHelp" class="header-update">📖 مساعدة</button>
 </header>
 
@@ -414,7 +416,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     <div id="dispMenu" class="dsp-menu">
       <div class="dsp-title"><h2>🩸 شاشة شبكة الدم</h2><span id="dispTime" class="dim"></span></div>
       <div class="dsp-ctl"><label>عرض حسب <select id="dispView"></select></label><label id="dispDeptL">الدائرة <select id="dispDept"></select></label><label>المصرف <select id="dispSel"></select></label><label>نمط العرض <select id="dispMode"></select></label><button type="button" id="dispFull">⛶ ملء الشاشة</button><button type="button" id="dispAdminMode" style="display:none">📌 اجعله الافتراضي للجميع</button></div>
-      <div class="legend"><span class="lg ok">متوفر</span><span class="lg low">على وشك النفاذ</span><span class="lg out">غير متوفر</span><span class="lg req">طلب</span><span class="lg appr">موافقة</span></div>
+      <button type="button" id="bnDisplayExit">⏻ خروج من البرنامج</button><div class="legend"><span class="lg ok">متوفر</span><span class="lg low">على وشك النفاذ</span><span class="lg out">غير متوفر</span><span class="lg req">طلب</span><span class="lg appr">موافقة</span></div>
     </div>
     <div id="dispNotes" class="dsp-notes"></div>
     <button type="button" id="dispEditStock" hidden aria-pressed="false">تعديل الرصيد</button>
@@ -435,10 +437,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
       <p>المزامنة ترفع السجلات الجديدة والمعدّلة من هذا الجهاز إلى قاعدة البيانات المشتركة، وتنزّل أرصدة وطلبات بقية المصارف. التعديل يُحفظ بآخر وقت تعديل، والحذف يصل لكل الأجهزة.</p>
       <p id="syncStatus">جارٍ التحقق من حالة تسجيل الدخول…</p>
       <p id="syncSetupNote" class="hint" style="display:none">المزامنة غير مفعّلة بعد: أضف إعدادات Firebase في ملف firebase-config.js.</p>
-      <label>اسم المستخدم <input type="text" id="fbEmail" autocomplete="username" dir="ltr" style="text-align:left"></label>
-      <label>كلمة المرور <input type="password" id="fbPass" autocomplete="current-password" dir="ltr" style="text-align:left"></label>
       <div class="actions">
-        <button id="btnSignIn" class="primary">🔑 تسجيل الدخول</button>
         <button id="btnSignOut" style="display:none">تسجيل الخروج</button>
         <button id="btnChangePw" style="display:none">🔒 تغيير كلمة المرور</button>
         <button id="btnSync" class="primary" disabled>🔄 مزامنة الآن</button>
@@ -466,7 +465,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     <div class="io-box" id="ioFilterBox">
       <h3>🔎 اختيار السجل والفلاتر</h3>
       <div class="filters">
-        <label>السجل <select id="ioReg"></select></label>
+        <label>السجل <select id="ioReg"></select></label><label id="bnIoBankLabel" hidden>المصرف <select id="bnIoBank"></select></label>
         <label>من تاريخ <input type="text" id="ioFrom" class="dt" placeholder="yyyy-mm-dd" inputmode="numeric" dir="ltr"></label>
         <label>إلى تاريخ <input type="text" id="ioTo" class="dt" placeholder="yyyy-mm-dd" inputmode="numeric" dir="ltr"></label>
       </div>
@@ -474,9 +473,9 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
       <p class="hint">بدون تاريخ = كل السجلات. المصرف حسب اختيار «عرض بيانات» في أعلى الصفحة.</p>
     </div>
     <div class="io-box">
-      <h3>📥 استيراد من إكسل</h3>
-      <p>ارفع ملف إكسل (.xlsx أو .csv) بالصف الأول عناوين الأعمدة بنفس أسماء حقول السجل (يمكنك تصدير ملف أولاً لتأخذ الشكل الصحيح). الأعمدة تُقرأ بالاسم. الصفوف الناقصة تُتجاهل مع تقرير.</p>
-      <input type="file" id="importFile" accept=".xlsx,.xls,.csv">
+      <h3>📥 استيراد Excel أو Word أو CSV</h3>
+      <p>اختر Excel أو CSV، أو ملف Word (.docx) يحتوي جدولاً. اجعل الصف الأول عناوين الأعمدة بنفس أسماء حقول السجل (يمكنك تصدير ملف أولاً لتأخذ الشكل الصحيح). الأعمدة تُقرأ بالاسم. الصفوف الناقصة تُتجاهل مع تقرير.</p>
+      <input type="file" id="importFile" accept=".xlsx,.xls,.csv,.docx">
       <div id="importPreview"></div>
       <button id="doImport" class="primary" disabled>استيراد</button>
       <div id="importResult"></div>
@@ -484,10 +483,11 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     <div class="io-box">
       <h3>📤 تصدير</h3>
       <button id="doExport" class="primary">تصدير إلى إكسل</button>
+      <button type="button" id="doExportWord">تصدير إلى Word</button>
       <button id="doExportCsv">تصدير كملف CSV</button>
       <div id="exportResult"></div>
     </div>
-    <div class="io-box">
+    <div id="bnBackupBlock" class="io-box">
       <h3>💾 نسخة احتياطية كاملة</h3>
       <p>ملف إكسل فيه كل السجلات (نسخة هذا الجهاز بعد آخر مزامنة)، وملف ثاني (JSON) ببيانات هذا الجهاز. احفظهما بمكان آمن.</p>
       <div class="actions">
@@ -684,7 +684,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     // own profile: always inactive + entry; the admin approves it
     session = { idToken: r.idToken, refreshToken: r.refreshToken, exp: Date.now() + (parseInt(r.expiresIn, 10) || 3600) * 1000, email: r.email, uid: r.localId, role: 'entry', name: fullName };
     try {
-      await fs('POST', '/users', { fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, reqbank: { stringValue: reqBank }, reqmin: { stringValue: String((extra && extra.min) || '') }, reqdept: { stringValue: String((extra && extra.dept) || '') }, invite: { stringValue: String(invite || '').trim() } } }, 'documentId=' + encodeURIComponent(r.localId));
+      await fs('POST', '/users', { fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, reqbank: { stringValue: reqBank }, reqmin: { stringValue: String((extra && extra.min) || '') }, reqdept: { stringValue: String((extra && extra.dept) || '') }, reqhosp: { stringValue: String(extra?.hospital || '').slice(0,70) }, reqtype: { stringValue: ['r','s'].includes(extra?.type) ? extra.type : '' }, invite: { stringValue: String(invite || '').trim() } } }, 'documentId=' + encodeURIComponent(r.localId));
     } catch (e) {
       if (e.status === 403) throw new Error('كود الدعوة غير صحيح. اطلب الكود من المدير. (اسم المستخدم هذا صار محجوز، جرب اسماً آخر مع الكود الصحيح)');
       throw e;
@@ -722,7 +722,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
       const r = await fs('GET', '/users', null, 'pageSize=300' + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
       (r.documents || []).forEach(d => {
         const f = d.fields || {};
-        out.push({ uid: d.name.split('/').pop(), active: !!(f.active && f.active.booleanValue === true),
+        out.push({ uid: d.name.split('/').pop(), reqhosp:f.reqhosp?.stringValue||'', reqtype:f.reqtype?.stringValue||'', active: !!(f.active && f.active.booleanValue === true),
           role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '', off: !!(f.off && f.off.booleanValue === true), reqdept: (f.reqdept && f.reqdept.stringValue) || '', reqmin: (f.reqmin && f.reqmin.stringValue) || '' });
       });
       pageToken = r.nextPageToken || '';
@@ -747,6 +747,12 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     if (typeof perms === 'string') { fields.perms = { stringValue: perms }; mask += '&updateMask.fieldPaths=perms'; }
     if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank'; }
     await fs('PATCH', '/users/' + uid, { fields }, mask);
+  }
+  async function deleteNetworkProfile(uid) {
+    if(!session||session.role!=='admin'||uid===session.uid)throw new Error('للمدير فقط، ولا يمكن حذف ملفك.');
+    const profile=await fs('GET','/users/'+encodeURIComponent(uid));
+    if(profile.fields?.role?.stringValue==='admin')throw new Error('غيّر دور المدير أولاً من شاشة الصلاحيات.');
+    await fs('DELETE','/users/'+encodeURIComponent(uid),null,'currentDocument.updateTime='+encodeURIComponent(profile.updateTime));
   }
   // re-read own profile (role / perms / active) so the admin's changes reach this device on the next sync
   async function refreshProfile() {
@@ -1058,16 +1064,16 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
   // keys and reject stale writes to those keys. No rules or stock migration.
   async function updateDisplaySettings(base, draft) {
     const path = '/public/tree';
-    const raw = await fs('GET', path);
+    const raw = await fs('GET', path).catch(e=>{if(e.status===404)return null;throw e;});
     let current;
-    try { current = JSON.parse(raw.fields.j.stringValue); } catch (e) { throw new Error('تعذّر قراءة الإعدادات الحالية.'); }
-    const keys = ['values','labels'].filter(k => JSON.stringify(base[k]) !== JSON.stringify(draft[k]));
+    try { current = raw ? JSON.parse(raw.fields.j.stringValue) : {m:'',d:[]}; } catch (e) { throw new Error('تعذّر قراءة الإعدادات الحالية.'); }
+    const keys = ['values','labels','m','d','a','g','credit'].filter(k => JSON.stringify(base[k]) !== JSON.stringify(draft[k]));
     if (!keys.length) return current;
-    if (!raw.updateTime || keys.some(k => JSON.stringify(base[k]) !== JSON.stringify(current[k]))) throw new Error('تغيّرت الإعدادات. حدّث القائمة ثم أعد المحاولة.');
+    if ((raw && !raw.updateTime) || keys.some(k => JSON.stringify(base[k]) !== JSON.stringify(current[k]))) throw new Error('تغيّرت الإعدادات. حدّث القائمة ثم أعد المحاولة.');
     for (const k of keys) current[k] = draft[k];
     const value = JSON.stringify(current);
     if (value.length >= 60000) throw new Error('حجم الإعدادات أكبر من الحد المسموح.');
-    await fs('POST', ':commit', { writes: [{ update: { name: 'projects/' + CFG().projectId + '/databases/(default)/documents/public/tree', fields: { j: { stringValue: value } } }, updateMask: { fieldPaths: ['j'] }, currentDocument: { updateTime: raw.updateTime } }] });
+    await fs('POST', ':commit', { writes: [{ update: { name: 'projects/' + CFG().projectId + '/databases/(default)/documents/public/tree', fields: { j: { stringValue: value } } }, updateMask: { fieldPaths: ['j'] }, currentDocument: raw ? { updateTime: raw.updateTime } : { exists:false } }] });
     try { rtPing('tree'); } catch (e) {}
     return current;
   }
@@ -1159,7 +1165,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
     const orig = methods[m]; if (!orig) return;
     methods[m] = async function () { const r = await orig.apply(null, arguments); try { if (r && r.status === 'ok') rtPing(k(Array.from(arguments))); } catch (e) {} return r; };
   });
-  root.FB = { updateDisplaySettings, replaceStockCell, getTree, putTree, serverOffset, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { deleteNetworkProfile, updateDisplaySettings, replaceStockCell, getTree, putTree, serverOffset, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtPut, rtEnabled: rtCfgOk, configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1168,7 +1174,7 @@ html:not(:fullscreen) body.on-display.menu-open.has-join-banner .dsp-menu{top:ca
 // Blood network (شبكة الدم): each bank keeps its own stock and requests; one live display for all banks.
 // Records: [id, mod, cr, by, bank, ...fields]. See REGS below.
 const APP_VERSION = '1.0';
-const BUILD_ID = '2026-12-12.0155';
+const BUILD_ID = '2026-12-12.1320';
 const PFX = 'bloodNet.';
 window.ACCESS_REQUEST_URL = '';
 const $ = s => document.querySelector(s);
@@ -1237,10 +1243,11 @@ function saveCustomLists(custom) {
 }
 // Labels may change without changing stable stock keys, requests or exports.
 function catalogLabel(key, value) {
+  if(key==='bloodBankName'||key==='bank')return bankLabelBN(value);
   if (window.OFFLINE_MODE) return value;
   const aliases = typeof TREE === 'undefined' ? [] : (TREE.labels || []);
   const v = aliases.find(a => a && a.k === key && a.v === value);
-  return v ? v.n + ' (' + value + ')' : value;
+  return v ? v.n : value;
 }
 function catalogValues(key) {
   if (window.OFFLINE_MODE || typeof TREE === 'undefined') return [];
@@ -1813,6 +1820,7 @@ function applyPerms() {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
     const tabs = { lists: can('lists'), io: can('import') || can('export'), entry: window.OFFLINE_MODE && can('stock'), requests: can('reqcreate') || can('reqrespond'), settings: can('lists') && !window.OFFLINE_MODE };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
+    const backup=$('#bnBackupBlock');if(backup)backup.hidden=!window.OFFLINE_MODE&&!isListAdmin();
     const act = document.querySelector('.tab.active');
     if (act && act.style.display === 'none') switchTab('display');
     try { renderAll(); } catch (e) {}
@@ -2255,35 +2263,21 @@ function refreshSyncUI() {
   const st = $('#syncStatus'); if (!st) return;
   const auth = getAuth();
   const cache = loadSyncCache();
-  const signInBtn = $('#btnSignIn'), signOutBtn = $('#btnSignOut'), syncBtn = $('#btnSync'), note = $('#syncSetupNote');
+  const signOutBtn = $('#btnSignOut'), syncBtn = $('#btnSync'), note = $('#syncSetupNote');
   if (auth.status === 'not_configured') {
     st.textContent = 'المزامنة غير مفعّلة بعد.';
-    note.style.display = ''; signInBtn.style.display = 'none'; signOutBtn.style.display = 'none'; syncBtn.disabled = true;
+    note.style.display = ''; signOutBtn.style.display = 'none'; syncBtn.disabled = true;
   } else if (auth.status === 'signed_in') {
     st.textContent = 'مسجَّل الدخول: ' + (auth.email || '');
-    note.style.display = 'none'; signInBtn.style.display = 'none'; signOutBtn.style.display = ''; { const cp = $('#btnChangePw'); if (cp) cp.style.display = ''; } syncBtn.disabled = false;
+    note.style.display = 'none'; signOutBtn.style.display = ''; { const cp = $('#btnChangePw'); if (cp) cp.style.display = ''; } syncBtn.disabled = false;
   } else {
     st.textContent = 'غير مسجَّل الدخول.';
-    note.style.display = 'none'; signInBtn.style.display = ''; signOutBtn.style.display = 'none'; syncBtn.disabled = true; { const cp = $('#btnChangePw'); if (cp) cp.style.display = 'none'; }
+    note.style.display = 'none'; signOutBtn.style.display = 'none'; syncBtn.disabled = true; { const cp = $('#btnChangePw'); if (cp) cp.style.display = 'none'; }
   }
   applyPerms();
   $('#lastSync').textContent = cache.lastSync ? 'آخر مزامنة: ' + new Date(cache.lastSync).toLocaleString('ar') : '';
   const iv = $('#installedVersion'); if (iv) iv.textContent = 'النسخة المثبّتة حالياً: ' + APP_VERSION + (window.PAGE_LOADER ? ' (إصدار ' + BUILD_ID + ')' : '');
 }
-$('#btnSignIn').addEventListener('click', async () => {
-  const email = ($('#fbEmail').value || '').trim(), pass = $('#fbPass').value || '';
-  if (!email || !pass) { toast('اكتب البريد وكلمة المرور'); return; }
-  if (!window.FB || !window.FB.configured()) { toast('النظام غير مهيأ بعد (إعدادات Firebase)'); return; }
-  const btn = $('#btnSignIn'); btn.disabled = true;
-  try {
-    const st = await window.FB.signIn(email, pass);
-    $('#fbPass').value = '';
-    refreshSyncUI(); if (typeof renderRoles === 'function') try { renderRoles(); } catch (e) {}
-    toast('تم تسجيل الدخول: ' + (st.name || st.email));
-    doSync(true).catch(() => {});
-  } catch (err) { toast('تعذّر تسجيل الدخول: ' + (err.message || '')); }
-  finally { btn.disabled = false; }
-});
 $('#btnSignOut').addEventListener('click', () => {
   if (window.FB) { window.FB.signOut(); refreshSyncUI(); toast('تم تسجيل الخروج'); }
 });
@@ -2349,7 +2343,7 @@ function requestsView() {
 function reqCardHtml(v) {
   const r = v.r, ok = v.apps.length > 0;
   return '<div class="rq ' + (ok ? 'appr' : 'new') + '"><div class="rq-h">' + (ok ? '✅ تمت الموافقة' : '📨 طلب جديد') + '<span>' + esc(ago(r.cr)) + '</span></div>' +
-    '<div class="rq-b"><b>' + esc(r.bank) + '</b> يطلب <b>' + esc(r.qty) + '</b> وحدة <b>' + esc(catalogLabel('product', r.product)) + '</b> فصيلة <b dir="ltr">' + esc(catalogLabel('blood', r.blood)) + '</b></div>' +
+    '<div class="rq-b"><b>' + esc(bankLabelBN(r.bank)) + '</b> يطلب <b>' + esc(r.qty) + '</b> وحدة <b>' + esc(catalogLabel('product', r.product)) + '</b> فصيلة <b dir="ltr">' + esc(catalogLabel('blood', r.blood)) + '</b></div>' +
     '<div class="rq-s">الطالب: ' + esc(r.by || '—') + ' • ' + esc(fmtLocal(r.cr)) + (r.note ? ' • ' + esc(r.note) : '') + '</div>' +
     v.apps.map(a => '<div class="rq-a">✔ وافق: <b>' + esc(a.bank) + '</b> • الموظف: ' + esc(a.by || '—') + ' • ' + esc(fmtLocal(a.cr)) + '</div>').join('') + '</div>';
 }
@@ -2565,8 +2559,11 @@ function ioFill() {
   const cur = sel.value;
   sel.innerHTML = IO_REGS().map(d => '<option value="' + d.slug + '">' + d.icon + ' ' + esc(d.title) + '</option>').join('');
   if (cur) sel.value = cur;
-  $('#ioBankNote').textContent = curBank() ? 'المصرف: ' + curBank() : 'كل المصارف';
+  const bank=$('#bnIoBank'), admin=isListAdmin(); $('#bnIoBankLabel').hidden=!admin;
+  if(admin){const pick=curBank();bank.innerHTML='<option value="">كل المصارف (تصدير فقط)</option>'+bankChoices().map(k=>'<option value="'+esc(k)+'">'+esc(bankLabelBN(k))+'</option>').join('');bank.value=pick;}
+  $('#ioBankNote').textContent = curBank() ? 'المصرف: ' + bankLabelBN(curBank()) : 'كل المصارف';
 }
+$('#bnIoBank').onchange=()=>{if(!isListAdmin())return;localStorage.setItem(PFX+'adminBank',$('#bnIoBank').value);ioFill();};
 function ioList() {
   const slug = $('#ioReg').value, def = REG[slug], from = $('#ioFrom').value, to = $('#ioTo').value;
   let l = visibleObjs(slug);
@@ -2585,7 +2582,7 @@ async function saveOut(name, data, mime, outEl, okMsg) {
 }
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 $('#doExport').addEventListener('click', async () => {
-  if (!can('export')) { toast('ما عندك صلاحية التصدير'); return; }
+  if (!bnIoAllowed('export')) { toast('ما عندك صلاحية التصدير'); return; }
   const slug = $('#ioReg').value, list = ioList(), out = $('#exportResult');
   if (!list.length) { toast('لا توجد سجلات للتصدير'); return; }
   if (typeof XLSX === 'undefined') { out.textContent = 'مكتبة إكسل ما تحمّلت بعد، انتظر قليلاً وأعد المحاولة.'; return; }
@@ -2594,14 +2591,14 @@ $('#doExport').addEventListener('click', async () => {
   await saveOut(REG[slug].title + '-' + fileStamp() + '.xlsx', XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), XLSX_MIME, out, 'تم تصدير ' + list.length + ' سجل');
 });
 $('#doExportCsv').addEventListener('click', async () => {
-  if (!can('export')) { toast('ما عندك صلاحية التصدير'); return; }
+  if (!bnIoAllowed('export')) { toast('ما عندك صلاحية التصدير'); return; }
   const slug = $('#ioReg').value, list = ioList(), out = $('#exportResult');
   if (!list.length) { toast('لا توجد سجلات للتصدير'); return; }
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const q = v => '"' + String(v ?? '').replace(/^[=+@-]|^[\t\r]/,m=>"'"+m).replace(/"/g, '""') + '"';
   const csv = '\ufeff' + regRows(slug, list).map(r => r.map(q).join(',')).join('\r\n');
   await saveOut(REG[slug].title + '-' + fileStamp() + '.csv', csv, 'text/csv;charset=utf-8', out, 'تم تصدير ' + list.length + ' سجل');
 });
-let pendingImport = null;
+let pendingImport = null, bnImportSeq=0;
 function isoDate(v) {
   if (v instanceof Date && !isNaN(v)) return v.getFullYear() + '-' + p2(v.getMonth() + 1) + '-' + p2(v.getDate());
   if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); }
@@ -2618,10 +2615,15 @@ function isoDateTime(v) {
 }
 async function ioReadFile(file) {
   const slug = $('#ioReg').value, def = REG[slug], out = $('#importPreview');
-  if (typeof XLSX === 'undefined') { out.textContent = 'مكتبة إكسل ما تحمّلت بعد.'; return; }
+  pendingImport=null; $('#doImport').disabled=true;
+  if(!bnIoAllowed('import'))return;
+  const seq=++bnImportSeq;
+  if (!/\.docx$/i.test(file.name) && typeof XLSX === 'undefined') { out.textContent = 'مكتبة إكسل ما تحمّلت بعد.'; return; }
+  pendingImport=null; $('#doImport').disabled=true;
+  if(file.size>8*1024*1024)throw new Error('حجم الملف يتجاوز 8 ميغابايت.');
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+  const rows = /\.docx$/i.test(file.name) ? await readBNDocx(buf,def) : (()=>{const wb=XLSX.read(buf,{type:'array',cellDates:true,raw:/\.csv$/i.test(file.name)});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});})();
+  if(seq!==bnImportSeq||slug!==$('#ioReg').value||!bnIoAllowed('import'))return;
   if (rows.length < 2) { out.textContent = 'الملف فارغ.'; pendingImport = null; return; }
   if (rows.length > 5001) { out.textContent = 'الملف أكبر من 5000 صف. قسّمه إلى ملفات أصغر.'; pendingImport = null; return; }
   const head = rows[0].map(normH), idx = {};
@@ -2635,11 +2637,13 @@ async function ioReadFile(file) {
     def.fields.forEach(f => {
       let c = idx[f.k] === undefined ? '' : r[idx[f.k]];
       if (f.t === 'date') c = isoDate(c); else if (f.t === 'datetime') c = isoDateTime(c); else c = String(c == null ? '' : c).trim();
+      if(f.t==='list'&&['blood','product'].includes(f.list)){const hit=getList(f.list).find(x=>catalogLabel(f.list,x)===c);if(hit)c=hit;}
       v[f.k] = c;
     });
     const miss = def.fields.filter(f => f.req && !v[f.k]);
     if (v.units !== undefined && !v.units) v.units = '1';
     if (def.fields.some(f => f.k === 'shift') && !v.shift) v.shift = 'الأول';
+    if(slug==='stock'&&(v.blood===MARK||stockNumber(v.qty)===null||(v.low!==''&&stockNumber(v.low)===null))){errors.push('صف '+(n+2)+': الرصيد أو حد النفاذ أو الفصيلة غير صالح');return;}
     if (miss.length && !(miss.length === 1 && miss[0].k === 'shift')) errors.push('صف ' + (n + 2) + ': ينقصه ' + miss.map(f => f.l).join('، ')); else good.push(v);
   });
   pendingImport = { slug, good };
@@ -2647,11 +2651,12 @@ async function ioReadFile(file) {
   $('#doImport').disabled = !good.length;
 }
 $('#importFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) ioReadFile(f).catch(err => { $('#importPreview').textContent = 'تعذّر قراءة الملف: ' + (err.message || ''); }); });
-$('#ioReg').addEventListener('change', () => { pendingImport = null; $('#importPreview').textContent = ''; $('#doImport').disabled = true; });
+$('#ioReg').addEventListener('change', () => { bnImportSeq++; pendingImport = null; $('#importPreview').textContent = ''; $('#doImport').disabled = true; });
 $('#doImport').addEventListener('click', () => {
-  if (!can('import')) { toast('ما عندك صلاحية الاستيراد'); return; }
+  if (!bnIoAllowed('import')) { toast('ما عندك صلاحية الاستيراد'); return; }
   if (!pendingImport) return;
   const { slug, good } = pendingImport, def = REG[slug], bank = curBank();
+  if(!bank || (!window.OFFLINE_MODE&&slug==='stock'&& !canEditDisplayStock(bank)) || (!window.OFFLINE_MODE&&slug==='requests'&&!can('reqcreate')) || (!window.OFFLINE_MODE&&slug==='approvals'&&!can('reqrespond'))){toast('اختر مصرفاً مسموحاً وتأكد من صلاحية تعديل هذا السجل.');return;}
   let added = 0, skipped = 0;
   good.forEach(v => {
     let dup = false;
@@ -2667,7 +2672,8 @@ $('#doImport').addEventListener('click', () => {
 });
 $('#btnBackupXlsx').addEventListener('click', async () => {
   const out = $('#backupResult');
-  if (!can('export')) { toast('ما عندك صلاحية التصدير'); return; }
+  if (!bnIoAllowed('export')) { toast('ما عندك صلاحية التصدير'); return; }
+  if (!window.OFFLINE_MODE&&!isListAdmin()){toast('النسخة الكاملة للمدير فقط.');return;}
   if (typeof XLSX === 'undefined') { out.textContent = 'مكتبة إكسل ما تحمّلت بعد، انتظر قليلاً وأعد المحاولة.'; return; }
   const wb = XLSX.utils.book_new(); const parts = [];
   IO_REGS().forEach(d => {
@@ -2678,6 +2684,7 @@ $('#btnBackupXlsx').addEventListener('click', async () => {
   await saveOut('backup-' + fileStamp() + '.xlsx', XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), XLSX_MIME, out, 'تم حفظ النسخة (نسخة هذا الجهاز بعد آخر مزامنة): ' + parts.join('، '));
 });
 $('#btnBackupJson').addEventListener('click', async () => {
+  if (!bnIoAllowed('export')||(!window.OFFLINE_MODE&&!isListAdmin())){toast('النسخة الكاملة للمدير فقط.');return;}
   const out = $('#backupResult'), data = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf(PFX) === 0 && !/session/i.test(k)) data[k] = localStorage.getItem(k); }
   const json = JSON.stringify({ app: 'bloodNetwork', exportedAt: new Date().toISOString(), data }, null, 1);
@@ -2686,6 +2693,7 @@ $('#btnBackupJson').addEventListener('click', async () => {
 $('#btnRestoreJson').addEventListener('click', () => { $('#restoreFile').click(); });
 $('#restoreFile').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  if(!bnIoAllowed('import')||(!window.OFFLINE_MODE&&!isListAdmin())){toast('استرجاع النسخة الكاملة للمدير فقط.');return;}
   const rd = new FileReader();
   rd.onload = () => {
     try {
@@ -2737,7 +2745,7 @@ $('#wipeAll').addEventListener('click', async () => {
   function refresh() {
     box.style.display = isListAdmin() ? '' : 'none'; if (!isListAdmin()) return;
     const r = $('#pgReg'); if (!r.options.length) r.innerHTML = IO_REGS().map(d => '<option value="' + d.slug + '">' + esc(d.title) + '</option>').join('');
-    const cur = $('#pgBank').value; $('#pgBank').innerHTML = '<option value="">كل المصارف</option>' + allBanks().map(b => '<option>' + esc(b) + '</option>').join(''); $('#pgBank').value = cur;
+    const cur = $('#pgBank').value; $('#pgBank').innerHTML = '<option value="">كل المصارف</option>' + allBanks().map(b => '<option>' + esc(bankLabelBN(b)) + '</option>').join(''); $('#pgBank').value = cur;
   }
   function reset() { pv = null; exported = false; $('#pgOut').innerHTML = ''; $('#pgPhrase').value = ''; $('#pgPhrase').disabled = true; $('#pgExport').disabled = true; $('#pgGo').disabled = true; $('#pgNeed').textContent = ''; }
   function match() {
@@ -2840,7 +2848,7 @@ const BN_NOTIFY = (() => {
       return true;
     } catch (e) { return false; }
   }
-  function reqText(r) { return r.bank + ' يطلب ' + r.qty + ' وحدة ' + catalogLabel('product', r.product) + ' فصيلة ' + catalogLabel('blood', r.blood); }
+  function reqText(r) { return bankLabelBN(r.bank) + ' يطلب ' + r.qty + ' وحدة ' + catalogLabel('product', r.product) + ' فصيلة ' + catalogLabel('blood', r.blood); }
   function banner(list) {
     try {
       let el = document.getElementById('bnReqBanner');
@@ -2978,15 +2986,16 @@ async function saveWm(msg) {
 }
 let wmTarget = null;
 function treeEmpty() { return !TREE || !TREE.d.some(d => d.b && d.b.length); }
-function treeBanks() { const o = []; if (!TREE) return o; TREE.d.forEach(d => (d.b || []).forEach(b => o.push({ n: b.n, t: b.t === 'r' ? 'r' : 's', d: d.n }))); return o; }
+function treeBanks() { const o = []; if (!TREE) return o; TREE.d.forEach(d => (d.b || []).forEach(b => o.push({ n: b.n, label:b.label||b.n, h:b.h||'', t: b.t === 'r' ? 'r' : 's', d: d.n }))); return o; }
 function bankInfo(n) { return treeBanks().find(b => b.n === n) || null; }
+function bankLabelBN(n){return bankInfo(n)?.label||n||'';}
 function deptOfBank(n) { return (bankInfo(n) || {}).d || ''; }
 function treeBankSelectHtml(cls, value, id) {
   let h = '<select class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' style="width:100%;padding:8px">';
   const has = treeBanks().some(b => b.n === value);
   if (!value) h += '<option value="" selected>بدون مصرف</option>';
   else if (!has) h += '<option value="' + esc(value) + '" selected>' + esc(value) + ' (غير مسجّل في الهيكل)</option>';
-  TREE.d.forEach(d => { if (!(d.b || []).length) return; h += '<optgroup label="' + esc(d.n) + '">' + d.b.map(b => '<option value="' + esc(b.n) + '"' + (b.n === value ? ' selected' : '') + '>' + esc(b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + '</option>').join('') + '</optgroup>'; });
+  TREE.d.forEach(d => { if (!(d.b || []).length) return; h += '<optgroup label="' + esc(d.n) + '">' + d.b.map(b => '<option value="' + esc(b.n) + '"' + (b.n === value ? ' selected' : '') + '>' + esc(b.label||b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + '</option>').join('') + '</optgroup>'; });
   return h + '</select>';
 }
 window.treeBankSelectHtml = treeBankSelectHtml; window.deptOfBank = deptOfBank;
@@ -3020,7 +3029,7 @@ function renderTreeUI() {
   box.innerHTML = '<h3>🏛️ الهيكل: الوزارة › دوائر الصحة › المصارف</h3><p class="hint">هذه الأسماء تظهر في شاشة إنشاء الحساب (اختيار فقط) وفي «عرض حسب» وفي قوائم المصارف. لا يمكن تعديل اسم: احذفه وأضف الاسم الصحيح.</p>' +
     (ed ? '<label>الوزارة <input id="trMin" value="' + esc(TREE.m) + '" autocomplete="off"></label><div class="actions"><button type="button" class="primary" data-tr="min">💾 حفظ اسم الوزارة</button></div>' : '<p><b>' + esc(TREE.m || '—') + '</b></p>') +
     TREE.d.map((d, i) => '<div class="io-box"><h3>' + esc(d.n) + '</h3><h3>' + (ed ? ' <button type="button" class="list-remove" data-tr="deldept" data-i="' + i + '" title="حذف الدائرة">✕</button>' : '') + '</h3><div class="list-chips">' +
-      ((d.b || []).map((b, j) => '<span class="list-chip custom">' + esc(b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + (WM['b:' + b.n] ? ' 🖼️' : '') + (ed ? ' <button type="button" class="list-remove" data-tr="flip" data-i="' + i + '" data-j="' + j + '" title="تبديل النوع">⇄</button> <button type="button" class="list-remove" data-tr="delbank" data-i="' + i + '" data-j="' + j + '" title="حذف">✕</button>' : '') + '</span>').join('') || '<span class="dim">لا توجد مصارف</span>') + '</div>' +
+      ((d.b || []).map((b, j) => '<span class="list-chip custom">' + esc(b.label||b.n) + ' • ' + TYPE_NAME[b.t === 'r' ? 'r' : 's'] + (WM['b:' + b.n] ? ' 🖼️' : '') + (ed ? ' <button type="button" class="list-remove" data-tr="flip" data-i="' + i + '" data-j="' + j + '" title="تبديل النوع">⇄</button> <button type="button" class="list-remove" data-tr="delbank" data-i="' + i + '" data-j="' + j + '" title="حذف">✕</button>' : '') + '</span>').join('') || '<span class="dim">لا توجد مصارف</span>') + '</div>' +
       (ed ? '<div class="list-add"><input type="text" id="trB' + i + '" placeholder="اسم المصرف" autocomplete="off"><select id="trT' + i + '"><option value="r">مصرف رئيسي</option><option value="s">مصرف فرعي</option></select><button type="button" class="primary" data-tr="addbank" data-i="' + i + '">➕ إضافة مصرف</button></div>' : '') + '</div>').join('') +
     (ed ? '<div class="list-add"><input type="text" id="trD" placeholder="اسم دائرة الصحة" autocomplete="off"><button type="button" class="primary" data-tr="adddept">➕ إضافة دائرة</button></div>' : '');
 }
@@ -3161,7 +3170,7 @@ function tblHtml(cells, mode, editBank) {
 function wmStyle(b) { const w = wmFor(b); return w ? ' style="--wm:url(' + w + ')"' : ''; }
 function sumCard(name, b, fl) {
   const f = freshness(b.last), tot = g => Object.keys(b.cells[g] || {}).reduce((a, p) => a + b.cells[g][p].qty, 0);
-  return '<article class="bk sm ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(name) + '"' + wmStyle(name) + ' title="' + esc(f.txt) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(name) + '</h3></header><div class="tiles">' +
+  return '<article class="bk sm ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(name) + '"' + wmStyle(name) + ' title="' + esc(f.txt) + '"><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(bankLabelBN(name)) + '</h3></header><div class="tiles">' +
     getList('blood').map(g => { const t = tot(g); return '<div class="t ' + (t <= 0 ? 'out' : t <= DEF_LOW ? 'low' : 'ok') + '"><s dir="ltr">' + esc(catalogLabel('blood', g)) + '</s><b>' + t + '</b></div>'; }).join('') + '</div></article>';
 }
 function renderDisplayNotes(sb, sel) {
@@ -3342,7 +3351,7 @@ function renderDisplay() {
   const L = layoutFor(show.length, editMode ? 'full' : effMode(), sb, show, W - 4, H - 4);
   const h = '<section class="dsp-banks ' + L.mode + '" style="--fs:' + L.fs.toFixed(1) + 'px;grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + Math.ceil(show.length / L.cols) + ',minmax(0,1fr))">' + (show.length ? show.map(b => {
     const f = freshness(sb[b].last), fl = dispFlash.has(b);
-    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"' + wmStyle(b) + '><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(b) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode, canEditDisplayStock(b) ? b : '') + '</article>';
+    return L.mode === 'sum' ? sumCard(b, sb[b], fl) : '<article class="bk ' + f.cls + (fl ? ' flash' : '') + '" data-bank="' + esc(b) + '"' + wmStyle(b) + '><header><h3>' + (f.cls === 'fresh' ? '' : '⚠️ ') + esc(bankLabelBN(b)) + '</h3><span class="fr ' + f.cls + '">' + esc(f.txt) + '</span></header>' + tblHtml(sb[b].cells, L.mode, canEditDisplayStock(b) ? b : '') + '</article>';
   }).join('') : '<p class="dim big">لا توجد مصارف لهذا العرض.</p>') + '</section>';
   if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   const t = $('#dispTime'); if (t) t.textContent = 'تحديث الشاشة: ' + nowTime();
@@ -3722,7 +3731,7 @@ function offPendingRows() {
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tab = $('#tab-sync');
   if (!tab || !window.FB) return;
-  const login = $('#btnSignIn') && $('#btnSignIn').closest('.io-box');
+  const login = $('#syncStatus')?.closest('.io-box');
 
   const adm = document.createElement('div');
   adm.className = 'io-box'; adm.id = 'fbAdminBox'; adm.style.display = 'none';
@@ -3730,7 +3739,7 @@ function offPendingRows() {
     '<div id="staffNew" class="io-box"><h3>➕ إنشاء حساب موظف</h3><p class="hint">تسوي الحساب وتعطيه اسم المستخدم وكلمة المرور. يدخل مباشرة بدون موافقة، وبالصلاحيات اللي تختارها، وبالمصرف المحدد. تكدر تعدّل صلاحياته بعدين من القائمة تحت.</p>' +
     '<label>الاسم الكامل <input id="nsName" autocomplete="off"></label>' +
     '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
-    '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="text" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
+    '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="password" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
     '<label>المصرف <span id="nsBankW"></span></label>' +
     '<label>الصلاحيات <select id="nsPerm"><option value="stock,import,export">مدخل: رصيد مصرفه والاستيراد والتصدير</option><option value="stock,reqcreate,reqrespond,import,export">موظف مختص: مدخل + إنشاء الطلبات والرد على طلبات المصارف</option><option value="export">عرض فقط</option></select></label>' +
     '<div class="actions"><button id="btnStaffCreate" class="primary">✅ إنشاء الحساب</button></div><p id="nsMsg" class="hint"></p></div>' +
@@ -3756,11 +3765,11 @@ function offPendingRows() {
         '<div class="uCard" data-uid="' + esc(u.uid) + '" data-role="' + esc(u.role) + '" data-active="' + (u.active ? '1' : '0') + '" data-off="' + (u.off ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
         '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
-        '<div class="hint" style="margin:4px 0">' + ((u.reqdept || u.reqbank) ? 'طلب التسجيل: ' + esc([u.reqmin, u.reqdept, u.reqbank].filter(Boolean).join(' › ')) : '') + '</div><label style="display:block;margin:6px 0">المصرف ' + treeBankSelectHtml('uBank', u.bank || u.reqbank || '') + '</label>' +
+        '<div class="hint" style="margin:4px 0">' + ((u.reqdept || u.reqbank) ? 'طلب التسجيل: ' + esc([u.reqmin,u.reqdept,u.reqhosp,bankLabelBN(u.reqbank),TYPE_NAME[u.reqtype]].filter(Boolean).join(' › ')) : '') + '</div><label style="display:block;margin:6px 0">المصرف ' + treeBankSelectHtml('uBank', u.bank || u.reqbank || '') + '</label>' +
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : (u.off ? '⛔ معطّل' : '⏳ بانتظار الموافقة')) + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="viewer"' + (u.role === 'viewer' ? ' selected' : '') + '>عرض فقط</option><option value="entry"' + (u.role === 'entry' ? ' selected' : '') + '>موظف</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
-        (manageable && u.uid !== me.uid && (meAdmin || u.role !== 'admin') ? '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'إيقاف الدخول' : (u.off ? 'إعادة التفعيل' : 'موافقة وتفعيل')) + '</button> ' + (meAdmin ? '<button class="uRoleSave">حفظ الصلاحيات</button>' : '') + '</div>' : '') + '</div>').join('');
+        (manageable && u.uid !== me.uid && (meAdmin || u.role !== 'admin') ? '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'إيقاف الدخول' : (u.off ? 'إعادة التفعيل' : 'موافقة وتفعيل')) + '</button> ' + (meAdmin ? '<button class="uRoleSave">حفظ الصلاحيات</button>'+(u.role==='admin'?'':' <button type="button" class="uDelete">حذف الملف من الشبكة</button>') : '') + '</div>' : '') + '</div>').join('');
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
@@ -3788,6 +3797,13 @@ function offPendingRows() {
     if (ev.target.classList.contains('uViewOnly')) { tr.querySelectorAll('.uPerm').forEach(c => { c.checked = ['export'].includes(c.dataset.p); }); return; }
     const uid = tr.dataset.uid, st = FB.state(), admin = st.role === 'admin';
     if (st.status !== 'signed_in' || (!admin && !can('users')) || uid === st.uid || (!admin && tr.dataset.role === 'admin')) return;
+    if(ev.target.matches('.uDelete')){
+      if(!admin||tr.dataset.role==='admin'||ev.target.disabled)return;
+      if(!confirm('حذف ملف المستخدم من الشبكة ومنع دخوله؟ بيانات البنك تبقى، وحساب Firebase Authentication لا يُحذف من هنا.'))return;
+      ev.target.disabled=true;
+      try{await FB.deleteNetworkProfile(uid);auditLog('حذف ملف مستخدم من الشبكة',uid);syncAudit().catch(()=>{});await renderUsers();}catch(err){alert('تعذّر الحذف: '+err.message);}finally{ev.target.disabled=false;}
+      return;
+    }
     const role = admin ? tr.querySelector('.uRole').value : tr.dataset.role;
     const pbox = tr.querySelector('.uPerms');
     const perms = admin && role !== 'admin' && pbox ? [...pbox.querySelectorAll('.uPerm:checked')].map(c => c.dataset.p).join(',') : undefined;
@@ -3875,6 +3891,7 @@ function offPendingRows() {
     <p id="gLoginMsg" class="gate-msg" role="status"></p>
     <details id="gForgot"><summary>نسيت كلمة المرور؟</summary><p>كلمات المرور لا تُسترجع بالبريد. راجع المدير حتى يساعدك بالدخول إلى حسابك.</p></details>
   </form>
+  <details id="bnSignup"><summary>طلب حساب جديد</summary>
   <form id="gReg" aria-labelledby="gRegTitle">
     <h3 id="gRegTitle">طلب حساب جديد</h3>
     <p class="hint">اختر المؤسسة التي تعمل بها. المدير يراجع الطلب ويحدد الصلاحيات.</p>
@@ -3887,12 +3904,17 @@ function offPendingRows() {
     <fieldset id="rTree" hidden><legend>بيانات المؤسسة</legend><div class="gate-fields">
       <label>الوزارة<select id="rMin"></select></label>
       <label>دائرة الصحة<select id="rDept"></select></label>
-      <label>مصرف الدم<select id="rBank"></select></label>
+      <label>المستشفى / المؤسسة<select id="rHospital"></select></label>
+      <label>نوع المصرف<select id="rType"><option value="">اختر النوع</option><option value="r">مصرف دم رئيسي</option><option value="s">مصرف دم فرعي</option></select></label>
+      <label class="bn-wide">المصرف / المركز<select id="rBank"></select></label>
     </div></fieldset>
     <p id="rTreeNote" class="hint" aria-live="polite"></p>
     <button type="submit" id="gBtnReg" class="primary" disabled>إرسال طلب الحساب</button>
     <p id="gRegMsg" class="gate-msg" role="status"></p>
   </form>
+  </details>
+  <button id="bnGateExit" type="button">⏻ خروج من البرنامج</button>
+  <p class="hint">استخدم بيانات وهمية فقط عند اختبار أي تعديل.</p>
  </div></div>`;
  document.body.appendChild(g);
  const q = id => document.getElementById(id);
@@ -3906,8 +3928,8 @@ function offPendingRows() {
  }
  function banks(keep) {
    const dep = (TR && TR.d || []).find(d => d.n === q('rDept').value);
-   const opts = dep ? dep.b : [];
-   fill('rBank', opts.map(b => [b.n, b.n + (b.t === 's' ? ' (فرعي)' : b.t === 'r' ? ' (رئيسي)' : '')]), keep);
+   const opts = dep && q('rType').value ? dep.b.filter(b => b.t === q('rType').value && (!b.h || b.h === q('rHospital').value)) : [];
+   fill('rBank', opts.map(b => [b.n, (b.label||b.n) + (b.t === 's' ? ' (فرعي)' : b.t === 'r' ? ' (رئيسي)' : '')]), keep);
  }
  async function loadGateTree() {
    const load = ++treeLoad, note = q('rTreeNote'); treeState = 'loading';
@@ -3920,11 +3942,12 @@ function offPendingRows() {
      const departments = (TR && TR.d || []).filter(d => d.n && Array.isArray(d.b) && d.b.some(b => b.n));
      const logo = data && data.g;
      q('gLogo').hidden = !logo; if (logo) q('gLogo').src = logo;
+     if(typeof bnPaintCredit==='function')bnPaintCredit(data);
      if (departments.length) {
        q('rTree').hidden = false; treeState = 'ready';
        const ministry = data.m || 'وزارة الصحة';
        fill('rMin', [[ministry, ministry]]); fill('rDept', departments.map(d => [d.n, d.n]), prevDept);
-       banks(prevBank); note.textContent = '';
+       gateHospitals(); banks(prevBank); note.textContent = '';
      } else {
        q('rTree').hidden = true; treeState = 'empty';
        note.textContent = 'هيكل المؤسسة غير مهيّأ. إذا كنت أول مدير، أرسل طلب الحساب ثم أكمل تهيئة المؤسسة بعد التفعيل.';
@@ -3949,7 +3972,10 @@ function offPendingRows() {
  function setBusy(on) {
    busy = on; q('gBtnLogin').disabled = on; q('gBtnReg').disabled = on || !['ready','empty'].includes(treeState);
  }
- q('rDept').addEventListener('change', () => { banks(''); if (q('rBank').options.length > 1) q('rBank').focus(); });
+ function gateHospitals(){ const dep=(TR?.d||[]).find(d=>d.n===q('rDept').value); const names=dep?.h||[]; fill('rHospital',names.map(h=>[h,h]),q('rHospital').value); q('rHospital').required=names.length>0; q('rHospital').disabled=!names.length; const row=q('rHospital').closest('label'); row.hidden=!names.length; }
+ q('rDept').addEventListener('change',()=>{gateHospitals();banks('');});
+ q('rHospital').addEventListener('change',()=>banks(''));
+ q('rType').addEventListener('change',()=>banks(''));
  try { const appName = localStorage.getItem('bloodNet.appnameT'); if (appName) { q('gTitle').textContent = appName; document.title = appName; } } catch (e) {}
  q('gLogin').addEventListener('submit', async e => {
    e.preventDefault(); if (busy) return;
@@ -3964,24 +3990,150 @@ function offPendingRows() {
  });
  q('gReg').addEventListener('submit', async e => {
    e.preventDefault(); if (busy || !['ready','empty'].includes(treeState)) return;
-   const min = q('rMin').value, dept = q('rDept').value, bank = q('rBank').value;
-   if (treeState === 'ready' && (!min || !dept || !bank)) { msg('gRegMsg', 'اختر الوزارة ودائرة الصحة ومصرف الدم.'); (dept ? q('rBank') : q('rDept')).focus(); return; }
+   const min = q('rMin').value, dept = q('rDept').value, bank = q('rBank').value, hospital=q('rHospital').value, type=q('rType').value;
+   if (treeState === 'ready' && (!min || !dept || !bank || !type || (q('rHospital').required&&!hospital))) { msg('gRegMsg', 'اختر الوزارة ودائرة الصحة ومصرف الدم.'); (dept ? q('rBank') : q('rDept')).focus(); return; }
    setBusy(true); msg('gRegMsg', 'جارٍ إرسال الطلب…', true);
    try {
-     await FB.signUp(q('rUser').value, q('rPass').value, q('rName').value, q('rInvite').value, treeState === 'ready' ? bank : '', { min, dept, noTree: treeState === 'empty' });
+     await FB.signUp(q('rUser').value, q('rPass').value, q('rName').value, q('rInvite').value, treeState === 'ready' ? bank : '', { min, dept, hospital, type, noTree: treeState === 'empty' });
      q('gUser').value = q('rUser').value; q('rPass').value = ''; q('rInvite').value = '';
-     msg('gLoginMsg', 'تم إرسال طلب الحساب. انتظر موافقة المدير ثم سجّل الدخول.', true); msg('gRegMsg',''); q('gUser').focus();
+     msg('gLoginMsg', 'تم إرسال طلب الحساب. انتظر موافقة المدير ثم سجّل الدخول.', true); msg('gRegMsg',''); q('bnSignup').open=false; q('gUser').focus();
      q('gLogin').scrollIntoView({ block:'start' });
    } catch (err) { msg('gRegMsg', err.message || 'تعذّر إرسال الطلب'); }
    finally { setBusy(false); }
  });
  q('btnSignOut').addEventListener('click', () => setTimeout(check, 50));
+ q('bnGateExit').onclick=()=>bnExitApp();
  window.addEventListener('fb-signed-out', () => { check(); msg('gLoginMsg', 'تم قطع الدخول. سجّل الدخول من جديد أو راجع المدير.'); });
  check();
 })();
 ;window.addEventListener('load',function(){setTimeout(function(){fetch('blood-network-xlsx.txt?v=3').then(function(r){return r.ok?r.text():''}).then(function(t){if(t.length>1000){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s)}}).catch(function(){})},1200)});
 
-;window.addEventListener('load',function(){setTimeout(function(){fetch('blood-network-xlsx.txt?v=3').then(function(r){return r.ok?r.text():''}).then(function(t){if(t.length>1000){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s)}}).catch(function(){})},1200)});
+
+</script>
+<script>
+function bnIoAllowed(permission){return (window.OFFLINE_MODE||syncSignedIn())&&can(permission);}
+function bnExitApp(){
+  if(!window.confirm('الخروج من البرنامج؟ احفظ عملك قبل الخروج.'))return;
+  FB.rtStop();FB.signOut();clearTimeout(autoSyncTimer);
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  const main=document.createElement('main');main.id='bnExitScreen';
+  main.style.cssText='position:fixed;inset:0;width:100%;max-width:none;margin:0;box-sizing:border-box;z-index:2147483647;background:#fff7f3;display:grid;place-content:center;text-align:center;padding:16px';
+  main.innerHTML='<div><h1 tabindex="-1">تم الخروج من البرنامج</h1><p>إذا بقي التبويب مفتوحاً، أغلقه يدوياً أو أعد تحميل الصفحة للدخول مجدداً.</p></div>';
+  document.body.append(main);Array.from(document.body.children).filter(x=>x!==main).forEach(x=>{x.inert=true;x.style.setProperty('display','none','important');x.setAttribute('aria-hidden','true');});
+  main.querySelector('h1').focus();window.close();
+}
+$('#bnExit').onclick=bnExitApp;$('#bnDisplayExit').onclick=bnExitApp;
+const BN_DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+async function readBNDocx(buf,def){
+  const v=new DataView(buf), bytes=new Uint8Array(buf);let tail=-1;
+  for(let i=v.byteLength-22;i>=Math.max(0,v.byteLength-65557);i--){if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===v.byteLength){tail=i;break;}}
+  if(tail<0)throw new Error('ملف Word غير صالح.');
+  const n=v.getUint16(tail+10,true),limit=4*1024*1024, dec=new TextDecoder();let p=v.getUint32(tail+16,true),found=null;
+  if(n>500||v.getUint16(tail+4,true)||v.getUint16(tail+6,true))throw new Error('ملف Word ليس ملفاً عادياً.');
+  for(let i=0;i<n;i++){
+    if(p+46>tail||v.getUint32(p,true)!==0x02014b50)throw new Error('دليل ملف Word تالف.');
+    const size=v.getUint16(p+28,true),after=p+46+size+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(after>tail)throw new Error('ملف Word تالف.');
+    if(dec.decode(bytes.subarray(p+46,p+46+size))==='word/document.xml'){
+      const loc=v.getUint32(p+42,true),method=v.getUint16(p+10,true),packed=v.getUint32(p+20,true),plain=v.getUint32(p+24,true);
+      if(found||plain>limit||loc+30>tail||v.getUint32(loc,true)!==0x04034b50||v.getUint16(p+8,true)&1||![0,8].includes(method))throw new Error('محتوى Word تالف أو غير مدعوم.');
+      const start=loc+30+v.getUint16(loc+26,true)+v.getUint16(loc+28,true);
+      if(start+packed>tail)throw new Error('محتوى Word تالف.');
+      found={method,plain,data:bytes.subarray(start,start+packed)};
+    }
+    p=after;
+  }
+  if(!found)throw new Error('ملف Word بلا محتوى قابل للقراءة.');
+  let xml='';
+  if(found.method===0){if(found.plain!==found.data.length)throw new Error('محتوى Word تالف.');xml=dec.decode(found.data);}
+  else{
+    const reader=new Blob([found.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let count=0;
+    while(true){const {value,done}=await reader.read();if(done)break;count+=value.length;if(count>limit||count>found.plain){await reader.cancel();throw new Error('جدول Word يتجاوز الحجم المسموح.');}xml+=dec.decode(value,{stream:true});}
+    if(count!==found.plain)throw new Error('محتوى Word تالف.');xml+=dec.decode();
+  }
+  if(/<!DOCTYPE|<!ENTITY/i.test(xml))throw new Error('بنية Word غير مدعومة.');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('تعذّر قراءة جدول Word.');
+  const w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const own=(el,ln)=>Array.from(el.children).filter(x=>x.namespaceURI===w&&x.localName===ln);
+  for(const table of Array.from(doc.getElementsByTagNameNS(w,'tbl'))){
+    const rows=own(table,'tr').map(r=>own(r,'tc').map(c=>own(c,'p').map(p=>Array.from(p.getElementsByTagNameNS(w,'t')).map(t=>t.textContent).join('')).join('\n')));
+    if(rows[0]&&def.fields.filter(f=>f.req).every(f=>rows[0].map(normH).includes(normH(f.l))))return rows;
+  }
+  throw new Error('لم يوجد جدول Word بعناوين الأعمدة المطلوبة لهذا السجل.');
+}
+$('#doExportWord').onclick=async()=>{
+  if(!bnIoAllowed('export'))return;
+  const slug=$('#ioReg').value,list=ioList(),out=$('#exportResult');
+  if(!list.length){toast('لا توجد سجلات للتصدير');return;}
+  const [headers,...rows]=regRows(slug,list);
+  try{await saveOut(REG[slug].title+'-'+fileStamp()+'.docx',buildReportDocx(REG[slug].title,[],[],{title:'البيانات',headers,rows}),BN_DOCX_MIME,out,'تم تصدير '+list.length+' سجل');}
+  catch(e){out.textContent='تعذّر حفظ ملف Word.';}
+};
+function bnPaintCredit(source=TREE){
+  const credit=source?.credit||{}, parts=[credit.name?'إعداد البرنامج: '+credit.name:'',credit.phone?'الهاتف: '+credit.phone:'',credit.email?'البريد: '+credit.email:''].filter(Boolean);
+  for(const host of [document.querySelector('header .moh-titles'),$('#fbGate .gate-brand')]){
+    if(!host)continue;
+    let el=host.querySelector('.bn-credit');if(!el){el=document.createElement('p');el.className='bn-credit';el.style.cssText='margin:4px 0;font-size:12px;overflow-wrap:anywhere';host.append(el);}
+    el.textContent=parts.join(' | ');el.hidden=!parts.length;
+  }
+}
+const bnPrevAppName=renderAppName;renderAppName=function(){bnPrevAppName();bnPaintCredit();};
+const bnPrevSettings=renderSettingsUI;renderSettingsUI=function(){
+  bnPrevSettings();const box=$('#setBox');if(!box||!canEditCatalog()||box.querySelector('#bnCredit'))return;
+  const c=TREE.credit||{};
+  box.insertAdjacentHTML('beforeend','<form id="bnCredit" class="io-box"><h3>إعداد البرنامج ومعلومات الاتصال</h3><p class="hint">تظهر هذه البيانات في واجهة البرنامج. لا تضع معلومات خاصة.</p><label>الاسم <input id="bnDevName" maxlength="80" value="'+esc(c.name||'')+'"></label><label>الهاتف <input id="bnDevPhone" type="tel" dir="ltr" maxlength="35" value="'+esc(c.phone||'')+'"></label><label>البريد <input id="bnDevEmail" type="email" dir="ltr" maxlength="120" value="'+esc(c.email||'')+'"></label><button type="submit" class="primary">حفظ بيانات الإعداد</button></form>');
+};
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='bnCredit')return;e.preventDefault();if(!canEditCatalog())return;
+  const btn=e.target.querySelector('button');if(btn.disabled)return;btn.disabled=true;
+  try{const credit={name:$('#bnDevName').value.trim(),phone:$('#bnDevPhone').value.trim(),email:$('#bnDevEmail').value.trim()};await applyDisplayConfig(d=>{d.credit=credit;});bnPaintCredit();toast('تم حفظ البيانات');}
+  catch(err){toast('تعذّر الحفظ: '+err.message);}finally{btn.disabled=false;}
+});
+const bnPrevTree=renderTreeUI;renderTreeUI=function(){
+  bnPrevTree();const box=$('#treeBox');if(!box||box.querySelector('#bnTreeEdit'))return;
+  const ed=canEditCatalog();const buttons=(act,i,j,label)=>ed?' <button type="button" data-bn-tree="'+act+'" data-i="'+i+'" data-j="'+j+'">'+label+'</button>':'';
+  let html='<section class="io-box" id="bnTreeEdit"><h3>المستشفيات والمؤسسات وتصحيح الأسماء</h3><p class="hint">تصحيح اسم المصرف لا يغيّر معرّفه؛ تبقى الأرصدة والحسابات والطلبات مرتبطة به.</p>';
+  TREE.d.forEach((d,i)=>{html+='<div class="io-box"><b>'+esc(d.n)+'</b>'+buttons('dept',i,0,'تعديل الدائرة');
+    if(ed)html+='<div class="list-add"><input id="bnHospital'+i+'" maxlength="70" placeholder="اسم المستشفى / المؤسسة">'+buttons('hadd',i,0,'إضافة مستشفى / مؤسسة')+'</div>';
+    html+=(d.h||[]).map((h,j)=>'<p>'+esc(h)+buttons('hname',i,j,'تعديل الاسم')+buttons('hdel',i,j,'حذف')+'</p>').join('');
+    html+=(d.b||[]).map((b,j)=>'<p>'+esc(b.label||b.n)+(b.h?' | '+esc(b.h):'')+buttons('bank',i,j,'تعديل الاسم')+buttons('bind',i,j,'ربط بمستشفى')+'</p>').join('');html+='</div>';
+  });box.insertAdjacentHTML('beforeend',html+'</section>');
+};
+function bnCatalogName(value){return cleanCatalog('hospital',value,false);}
+let bnTreeBusy=false;
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-bn-tree]');if(!btn||!canEditCatalog()||bnTreeBusy)return;
+  const i=Number(btn.dataset.i),j=Number(btn.dataset.j),act=btn.dataset.bnTree,dep=TREE.d[i];if(!dep)return;
+  const banks=dep.b||[],hosp=dep.h||[];let next='';
+  try{
+    if(act==='bind'){
+      if(!hosp.length)throw new Error('أضف مستشفى أو مؤسسة أولاً.');
+      const choice=window.prompt('رقم المستشفى / المؤسسة (0 لإلغاء الربط):\n'+hosp.map((x,k)=>(k+1)+'. '+x).join('\n'));if(choice===null)return;
+      if(!/^\d+$/.test(choice.trim())||Number(choice)>hosp.length)throw new Error('اختر رقماً من القائمة.');next=Number(choice)?hosp[Number(choice)-1]:'';
+    }else if(act==='hdel'){
+      if(!hosp[j]||banks.some(b=>b.h===hosp[j]))throw new Error('ألغِ ربط المصارف بهذا المستشفى أولاً.');
+      if(!window.confirm('حذف هذا المستشفى من الاختيارات؟'))return;
+    }else{
+      const prev=act==='dept'?dep.n:act==='bank'?(banks[j]?.label||banks[j]?.n):act==='hname'?hosp[j]:'';
+      const input=act==='hadd'?$('#bnHospital'+i).value:window.prompt('الاسم الصحيح:',prev||'');if(input===null)return;
+      next=bnCatalogName(input);if(next===prev)return;
+    }
+    bnTreeBusy=btn.disabled=true;
+    await applyDisplayConfig(draft=>{
+      const d=draft.d[i],b=(d.b||[])[j],h=d.h||[];
+      if(act==='dept'){if(draft.d.some((x,k)=>k!==i&&x.n===next))throw new Error('الدائرة موجودة.');d.n=next;}
+      if(act==='bank'){if(treeBanks().some(x=>x.n!==b.n&&(x.n===next||x.label===next)))throw new Error('الاسم مستخدم لمصرف آخر.');b.label=next;}
+      if(act==='hadd'||act==='hname'){if(h.includes(next))throw new Error('المستشفى موجود.');if(act==='hadd')d.h=[...h,next];else{const old=h[j];h[j]=next;d.h=h;(d.b||[]).forEach(b=>{if(b.h===old)b.h=next;});}}
+      if(act==='hdel')d.h=h.filter((x,k)=>k!==j);
+      if(act==='bind')b.h=next;
+    });
+    auditLog('تعديل قوائم المؤسسة',act);toast('تم حفظ التعديل');
+  }catch(err){toast('تعذّر الحفظ: '+err.message);}
+  finally{btn.disabled=bnTreeBusy=false;}
+});
+renderTreeUI();bnPaintCredit();
+
 </script>
 </body>
 </html>
